@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}医学证据与终点分析 - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">医学证据与临床终点分析</h1>
+    <p class="mt-1 text-sm text-slate-500">共检索到 {{ total }} 篇肿瘤医学文献与预印本，并汇总结构化终点记录</p>
+  </div>
+
+  <form method="get" action="/evidence" class="rounded-xl bg-white p-4 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+    <div class="sm:col-span-2">
+      <label class="block text-xs font-medium text-slate-600 mb-1">文献标题 / 摘要关键词 (FTS5)</label>
+      <input type="text" name="q" value="{{ q or '' }}" placeholder="如 Osimertinib, Overall Survival, HER2"
+             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">文献类型</label>
+      <select name="is_preprint" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <option value="">全部文献</option>
+        <option value="false" {% if is_preprint == 'false' %}selected{% endif %}>同行评审期刊</option>
+        <option value="true" {% if is_preprint == 'true' %}selected{% endif %}>仅预印本</option>
+      </select>
+    </div>
+    <div class="flex gap-2">
+      <button type="submit" class="flex-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">检索</button>
+      <a href="/evidence" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">重置</a>
+    </div>
+  </form>
+
+  <!-- Literature List -->
+  <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200 space-y-3">
+    <h2 class="text-base font-semibold text-slate-900">PubMed 与预印本文献库</h2>
+    {% for doc in docs %}
+    <div class="border-b border-slate-100 pb-3 last:border-b-0">
+      <div class="flex items-center gap-2 flex-wrap text-xs">
+        <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">{{ doc.evidence_tier }}</span>
+        {% if doc.is_preprint %}
+        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-medium">预印本</span>
+        {% endif %}
+        <span class="font-medium text-slate-700">{{ doc.source_name }}</span>
+        <span class="text-slate-400">ID: {{ doc.external_id }}</span>
+        <span class="text-slate-400">{{ doc.published_at.strftime('%Y-%m-%d') if doc.published_at else '-' }}</span>
+      </div>
+      <a href="{{ doc.url or '#' }}" target="_blank" class="mt-1 block text-sm font-medium text-indigo-600 hover:underline">{{ doc.title }}</a>
+    </div>
+    {% else %}
+    <p class="text-sm text-slate-500 py-6 text-center">暂无匹配的医学文献</p>
+    {% endfor %}
+  </div>
+
+  <!-- Clinical Endpoints -->
+  <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">结构化临床终点记录 (OS / PFS / ORR / TRAE)</h2>
+    {% if results %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-xs text-slate-600">
+          <tr>
+            <th class="px-3 py-2 text-left">NCT 编号</th>
+            <th class="px-3 py-2 text-left">终点类型</th>
+            <th class="px-3 py-2 text-left">指标描述</th>
+            <th class="px-3 py-2 text-left">数值</th>
+            <th class="px-3 py-2 text-left">HR / P 值</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for res, nct_id in results %}
+          <tr>
+            <td class="px-3 py-2 font-mono text-xs text-indigo-600"><a href="/trials/{{ nct_id }}" class="hover:underline">{{ nct_id }}</a></td>
+            <td class="px-3 py-2 text-xs font-semibold">{{ res.endpoint_type }}</td>
+            <td class="px-3 py-2 text-xs">{{ res.endpoint_title }}</td>
+            <td class="px-3 py-2 text-xs">{{ res.metric_value or '-' }} {{ res.unit or '' }}</td>
+            <td class="px-3 py-2 text-xs">{{ res.hazard_ratio or '-' }} / {{ res.p_value or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-sm text-slate-500">结构化终点指标将在 M4 经 LLM 抽取流水线自动填充，当前可通过 PubMed 文献列表查看原文数据。</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

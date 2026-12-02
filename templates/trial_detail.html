@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ detail.nct_id }} - 临床试验详情 - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+  <div>
+    <a href="/trials" class="text-xs text-indigo-600 hover:underline">← 返回临床试验追踪</a>
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+      <span class="px-2.5 py-0.5 rounded bg-slate-900 text-white font-mono text-xs">{{ detail.nct_id }}</span>
+      <span class="px-2.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-xs font-medium">{{ detail.phase or '未分期' }}</span>
+      <span class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-xs font-medium">{{ detail.overall_status or '-' }}</span>
+      <a href="https://clinicaltrials.gov/study/{{ detail.nct_id }}" target="_blank" class="text-xs text-indigo-600 hover:underline">ClinicalTrials.gov 原文 ↗</a>
+    </div>
+    <h1 class="mt-2 text-xl font-bold text-slate-900">{{ detail.brief_title }}</h1>
+    {% if detail.official_title %}<p class="mt-1 text-sm text-slate-500">{{ detail.official_title }}</p>{% endif %}
+  </div>
+
+  <!-- Meta Grid -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+    <div class="rounded-xl bg-white p-4 border border-slate-200">
+      <div class="text-xs text-slate-500">主申办方</div>
+      <div class="mt-1 font-medium text-slate-900">{{ detail.lead_sponsor_name or '-' }}</div>
+    </div>
+    <div class="rounded-xl bg-white p-4 border border-slate-200">
+      <div class="text-xs text-slate-500">预计入组人数</div>
+      <div class="mt-1 font-medium text-slate-900">{{ detail.enrollment_count or '-' }}</div>
+    </div>
+    <div class="rounded-xl bg-white p-4 border border-slate-200">
+      <div class="text-xs text-slate-500">主要完成日期</div>
+      <div class="mt-1 font-medium text-slate-900">{{ detail.primary_completion_date or '-' }}</div>
+    </div>
+    <div class="rounded-xl bg-white p-4 border border-slate-200">
+      <div class="text-xs text-slate-500">最近登记更新</div>
+      <div class="mt-1 font-medium text-slate-900">{{ detail.last_update_posted_date or '-' }}</div>
+    </div>
+  </div>
+
+  <!-- Linked Drugs & Field Changelog -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <h2 class="text-base font-semibold text-slate-900 mb-3">关联抗癌药物 ({{ detail.drugs | length }})</h2>
+      <div class="space-y-2">
+        {% for d in detail.drugs %}
+        <a href="/drugs/{{ d.drug_id }}" class="block rounded-lg border border-slate-100 p-3 hover:border-indigo-300 bg-slate-50">
+          <div class="font-medium text-indigo-700 text-sm">{{ d.canonical_name }}</div>
+          <div class="text-xs text-slate-500 mt-0.5">{{ d.modality }} · 干预记录：{{ d.intervention_name or '-' }}</div>
+        </a>
+        {% else %}
+        <p class="text-sm text-slate-500">暂无提取的药物关联</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <h2 class="text-base font-semibold text-slate-900 mb-3">字段变更 Diff 审计时间轴 ({{ detail.changelogs | length }})</h2>
+      {% if detail.changelogs %}
+      <div class="space-y-3">
+        {% for log in detail.changelogs %}
+        <div class="border-l-2 border-indigo-500 pl-3 text-xs">
+          <div class="text-slate-400">{{ log.detected_at }}</div>
+          <div class="font-semibold text-slate-800 mt-0.5">字段：{{ log.field_name }}</div>
+          <div class="mt-1 flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 line-through">{{ log.old_value or 'None' }}</span>
+            <span>→</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">{{ log.new_value or 'None' }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-slate-500">首次入库后暂未发生追踪字段变更</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Evidence -->
+  <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">关联医学文献 ({{ detail.evidence_docs | length }})</h2>
+    {% if detail.evidence_docs %}
+    <ul class="space-y-2 text-sm">
+      {% for doc in detail.evidence_docs %}
+      <li class="border-b border-slate-100 pb-2">
+        <span class="text-xs text-slate-400">{{ doc.source_name }} · PMID {{ doc.external_id }}</span>
+        <a href="{{ doc.url or '#' }}" target="_blank" class="block font-medium text-indigo-600 hover:underline">{{ doc.title }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-slate-500">暂无关联文献</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

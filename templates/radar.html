@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}重大突破与风险雷达 - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-5">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">重大突破与风险预警雷达</h1>
+      <p class="mt-1 text-sm text-slate-500">共 {{ total }} 条研发事件（涵盖 FDA 获批、试验推进、结果公布与终止/安全性风险）</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="/reports/weekly.md?days=7"
+         class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">下载本周研报 (.md)</a>
+      <a href="/export/events?format=csv&event_type={{ event_type or '' }}&severity={{ severity or '' }}&evidence_tier={{ evidence_tier or '' }}&risk_only={{ 'true' if risk_only else 'false' }}"
+         class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50">导出 CSV</a>
+      <a href="/export/events?format=xlsx&event_type={{ event_type or '' }}&severity={{ severity or '' }}&evidence_tier={{ evidence_tier or '' }}&risk_only={{ 'true' if risk_only else 'false' }}"
+         class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700">导出 Excel</a>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <form method="get" action="/radar" class="rounded-xl bg-white p-4 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">事件类型</label>
+      <select name="event_type" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <option value="">全部类型</option>
+        {% for val in ["APPROVAL", "PHASE_ADVANCE", "RESULT_READOUT", "TRIAL_TERMINATED", "SAFETY_HOLD", "BD_DEAL"] %}
+        <option value="{{ val }}" {% if event_type == val %}selected{% endif %}>{{ val }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">重要度</label>
+      <select name="severity" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <option value="">全部级别</option>
+        {% for val in ["P0", "P1", "P2"] %}
+        <option value="{{ val }}" {% if severity == val %}selected{% endif %}>{{ val }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">证据等级</label>
+      <select name="evidence_tier" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <option value="">全部等级</option>
+        {% for val in ["L1", "L2", "L3", "L4"] %}
+        <option value="{{ val }}" {% if evidence_tier == val %}selected{% endif %}>{{ val }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex items-center gap-2 py-2">
+      <input id="risk_only" type="checkbox" name="risk_only" value="true" {% if risk_only %}checked{% endif %} class="rounded border-slate-300 text-rose-600" />
+      <label for="risk_only" class="text-sm font-medium text-rose-700">仅看失败/安全性风险</label>
+    </div>
+    <div class="flex gap-2">
+      <button type="submit" class="flex-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">筛选</button>
+      <a href="/radar" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">重置</a>
+    </div>
+  </form>
+
+  <!-- Event Cards -->
+  <div class="space-y-3">
+    {% for ev in items %}
+    <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded text-xs font-semibold {% if ev.severity == 'P0' %}bg-rose-100 text-rose-700{% elif ev.severity == 'P1' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ ev.severity }}</span>
+          <span class="px-2 py-0.5 rounded text-xs font-medium {% if ev.event_type in ['TRIAL_TERMINATED', 'SAFETY_HOLD'] %}bg-rose-50 text-rose-700{% else %}bg-indigo-50 text-indigo-700{% endif %}">{{ ev.event_type }}</span>
+          <span class="px-2 py-0.5 rounded text-xs bg-emerald-50 text-emerald-700 font-medium">{{ ev.evidence_tier }}</span>
+          <span class="text-xs text-slate-400">事件日期：{{ ev.event_date or '-' }}</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          {% if ev.drug_id %}
+          <a href="/drugs/{{ ev.drug_id }}" class="text-indigo-600 hover:underline font-medium">查看药物档案</a>
+          {% endif %}
+          {% if ev.source_url %}
+          <a href="{{ ev.source_url }}" target="_blank" class="text-slate-600 hover:underline">原始出处 ↗</a>
+          {% endif %}
+        </div>
+      </div>
+      <h3 class="mt-2 text-base font-semibold text-slate-900">{{ ev.zh_title or ev.title }}</h3>
+      <p class="mt-1 text-sm text-slate-600">{{ ev.zh_summary or ev.title }}</p>
+    </div>
+    {% else %}
+    <div class="rounded-xl bg-white p-10 text-center text-sm text-slate-500 border border-slate-200">未找到匹配的雷达事件</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}全球态势概览 - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">全球抗癌药研发态势概览</h1>
+      <p class="mt-1 text-sm text-slate-500">聚合临床试验注册、FDA 审评获批、ChEMBL/UniProt 靶点与医学文献的多维数据大盘</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="/radar" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">查看突破雷达</a>
+      <a href="/drugs" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">检索抗癌药</a>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+    {% set cards = [
+      ("抗癌药物", stats.counts.drug_count, "/drugs", "text-indigo-600"),
+      ("标准靶点", stats.counts.target_count, "/drugs", "text-emerald-600"),
+      ("肿瘤试验", stats.counts.trial_count, "/trials", "text-blue-600"),
+      ("FDA 获批", stats.counts.approval_count, "/radar?event_type=APPROVAL", "text-amber-600"),
+      ("雷达事件", stats.counts.event_count, "/radar", "text-rose-600"),
+      ("医学文献", stats.counts.evidence_count, "/evidence", "text-violet-600"),
+      ("待人工复核", stats.counts.pending_review_count, "/admin", "text-slate-700"),
+    ] %}
+    {% for label, val, href, color in cards %}
+    <a href="{{ href }}" class="rounded-xl bg-white p-4 shadow-sm border border-slate-200 hover:border-indigo-300 transition">
+      <div class="text-xs font-medium text-slate-500">{{ label }}</div>
+      <div class="mt-2 text-2xl font-bold {{ color }}">{{ val }}</div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Charts -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <h2 class="text-sm font-semibold text-slate-800 mb-3">临床试验阶段分布</h2>
+      <div id="chart-phase" class="h-64"></div>
+    </div>
+    <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <h2 class="text-sm font-semibold text-slate-800 mb-3">药物技术模态分布</h2>
+      <div id="chart-modality" class="h-64"></div>
+    </div>
+    <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <h2 class="text-sm font-semibold text-slate-800 mb-3">热门抗癌靶点 Top 12 (关联药物数)</h2>
+      <div id="chart-targets" class="h-64"></div>
+    </div>
+  </div>
+
+  <!-- Recent Radar & Data Source Health -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div class="lg:col-span-2 rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-semibold text-slate-900">近期重大动态与预警</h2>
+        <a href="/radar" class="text-xs font-medium text-indigo-600 hover:underline">全部动态 →</a>
+      </div>
+      {% if stats.recent_events %}
+      <div class="divide-y divide-slate-100">
+        {% for ev in stats.recent_events %}
+        <div class="py-3 flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded text-xs font-semibold {% if ev.severity == 'P0' %}bg-rose-100 text-rose-700{% elif ev.severity == 'P1' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ ev.severity }}</span>
+              <span class="px-2 py-0.5 rounded text-xs bg-indigo-50 text-indigo-700 font-medium">{{ ev.event_type }}</span>
+              <span class="px-1.5 py-0.5 rounded text-xs bg-emerald-50 text-emerald-700">{{ ev.evidence_tier }}</span>
+              <span class="text-xs text-slate-400">{{ ev.event_date or '-' }}</span>
+            </div>
+            <div class="mt-1 text-sm font-medium text-slate-900">{{ ev.zh_title or ev.title }}</div>
+            {% if ev.zh_summary %}
+            <div class="mt-0.5 text-xs text-slate-500 line-clamp-2">{{ ev.zh_summary }}</div>
+            {% endif %}
+          </div>
+          {% if ev.source_url %}
+          <a href="{{ ev.source_url }}" target="_blank" class="flex-shrink-0 text-xs text-indigo-600 hover:underline">出处</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-slate-500 py-6 text-center">暂无雷达事件记录</p>
+      {% endif %}
+    </div>
+
+    <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-semibold text-slate-900">启用信源健康状态</h2>
+        <a href="/admin" class="text-xs font-medium text-indigo-600 hover:underline">管理 →</a>
+      </div>
+      <div class="space-y-2.5">
+        {% for src in stats.source_health %}
+        <div class="flex items-center justify-between text-xs border border-slate-100 rounded-lg px-3 py-2">
+          <div>
+            <div class="font-medium text-slate-800">{{ src.name }}</div>
+            <div class="text-slate-400">{{ src.tier }} · {{ src.collection_level }} · 最近拉取 {{ src.latest_fetched }}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded font-medium {% if src.latest_status == 'SUCCESS' %}bg-emerald-100 text-emerald-700{% elif src.latest_status == 'FAILED' %}bg-rose-100 text-rose-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+            {{ src.latest_status }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const phaseData = {{ stats.phase_dist | tojson }};
+  const modalityData = {{ stats.modality_dist | tojson }};
+  const targetData = {{ stats.top_targets | tojson }};
+
+  const phaseEl = document.getElementById('chart-phase');
+  if (phaseEl && window.echarts) {
+    const c1 = echarts.init(phaseEl);
+    c1.setOption({
+      tooltip: { trigger: 'axis' },
+      grid: { left: 45, right: 16, top: 16, bottom: 52 },
+      xAxis: { type: 'category', data: phaseData.map(d => d.name), axisLabel: { rotate: 28, fontSize: 10 } },
+      yAxis: { type: 'value' },
+      series: [{ type: 'bar', data: phaseData.map(d => d.value), itemStyle: { color: '#4f46e5', borderRadius: [4,4,0,0] } }]
+    });
+  }
+
+  const modEl = document.getElementById('chart-modality');
+  if (modEl && window.echarts) {
+    const c2 = echarts.init(modEl);
+    c2.setOption({
+      tooltip: { trigger: 'item' },
+      series: [{
+        type: 'pie',
+        radius: ['42%', '70%'],
+        label: { fontSize: 10 },
+        data: modalityData.slice(0, 7)
+      }]
+    });
+  }
+
+  const tgtEl = document.getElementById('chart-targets');
+  if (tgtEl && window.echarts) {
+    const c3 = echarts.init(tgtEl);
+    const reversed = [...targetData].reverse();
+    c3.setOption({
+      tooltip: { trigger: 'axis' },
+      grid: { left: 72, right: 18, top: 10, bottom: 24 },
+      xAxis: { type: 'value' },
+      yAxis: { type: 'category', data: reversed.map(d => d.name), axisLabel: { fontSize: 11 } },
+      series: [{ type: 'bar', data: reversed.map(d => d.value), itemStyle: { color: '#10b981', borderRadius: [0,4,4,0] } }]
+    });
+  }
+})();
+</script>
+{% endblock %}

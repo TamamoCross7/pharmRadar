@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ detail.canonical_name }} - 单药全景档案 - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <a href="/drugs" class="text-xs text-indigo-600 hover:underline">← 返回药物资料库</a>
+      <h1 class="mt-1 text-2xl font-bold text-slate-900">{{ detail.canonical_name }}</h1>
+      <div class="mt-2 flex flex-wrap gap-2 text-xs">
+        <span class="px-2.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-medium">{{ detail.modality }}</span>
+        <span class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-medium">阶段：{{ detail.highest_phase or '-' }}</span>
+        {% if detail.chembl_id %}<span class="px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">{{ detail.chembl_id }}</span>{% endif %}
+        {% if detail.fda_unii %}<span class="px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">UNII: {{ detail.fda_unii }}</span>{% endif %}
+      </div>
+    </div>
+    <a href="/drugs/{{ detail.id }}/export.md"
+       class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">下载 Markdown 调研档案</a>
+  </div>
+
+  <!-- Targets & Aliases -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <h2 class="text-base font-semibold text-slate-900 mb-3">作用靶点与机制 ({{ detail.targets | length }})</h2>
+      {% if detail.targets %}
+      <div class="space-y-2.5">
+        {% for tgt in detail.targets %}
+        <div class="rounded-lg border border-slate-100 p-3 bg-slate-50">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-indigo-700">{{ tgt.hgnc_symbol }}</span>
+            <span class="text-xs font-mono text-slate-500">{{ tgt.uniprot_accession or '-' }}</span>
+          </div>
+          <div class="text-xs text-slate-600 mt-1">{{ tgt.name or '-' }}</div>
+          <div class="text-xs text-slate-500 mt-1">{{ tgt.action_type or '-' }} · {{ tgt.mechanism_of_action or '-' }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-slate-500">暂无已关联靶点（可通过 `sync chembl-uniprot` 补充）</p>
+      {% endif %}
+    </div>
+
+    <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <h2 class="text-base font-semibold text-slate-900 mb-3">别名与研发代号 ({{ detail.aliases | length }})</h2>
+      <div class="flex flex-wrap gap-2">
+        {% for alias in detail.aliases %}
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs">{{ alias.alias }} <span class="text-slate-400">({{ alias.alias_type }})</span></span>
+        {% else %}
+        <span class="text-sm text-slate-500">暂无别名</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Approvals -->
+  <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">FDA 监管获批记录 ({{ detail.approvals | length }})</h2>
+    {% if detail.approvals %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-xs text-slate-600">
+          <tr>
+            <th class="px-3 py-2 text-left">机构</th>
+            <th class="px-3 py-2 text-left">申请号</th>
+            <th class="px-3 py-2 text-left">批准日期</th>
+            <th class="px-3 py-2 text-left">商品名</th>
+            <th class="px-3 py-2 text-left">类型</th>
+            <th class="px-3 py-2 text-left">官方文件</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for app in detail.approvals %}
+          <tr>
+            <td class="px-3 py-2 font-medium">{{ app.agency }}</td>
+            <td class="px-3 py-2 font-mono text-xs">{{ app.application_number }} (S{{ app.submission_number or '-' }})</td>
+            <td class="px-3 py-2 text-xs">{{ app.approval_date or '-' }}</td>
+            <td class="px-3 py-2">{{ app.brand_name or '-' }}</td>
+            <td class="px-3 py-2 text-xs text-slate-600">{{ app.approval_type or '-' }}</td>
+            <td class="px-3 py-2 text-xs">{% if app.source_url %}<a href="{{ app.source_url }}" target="_blank" class="text-indigo-600 hover:underline">查看 ↗</a>{% else %}-{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-sm text-slate-500">暂无监管获批记录</p>
+    {% endif %}
+  </div>
+
+  <!-- Trials & Literature -->
+  <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">关联临床试验 (近期最多 20 条)</h2>
+    {% if detail.trials %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-xs text-slate-600">
+          <tr>
+            <th class="px-3 py-2 text-left">NCT 编号</th>
+            <th class="px-3 py-2 text-left">阶段</th>
+            <th class="px-3 py-2 text-left">状态</th>
+            <th class="px-3 py-2 text-left">最近更新</th>
+            <th class="px-3 py-2 text-left">试验标题</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for tr in detail.trials %}
+          <tr>
+            <td class="px-3 py-2 font-mono text-xs text-indigo-600"><a href="/trials/{{ tr.nct_id }}" class="hover:underline">{{ tr.nct_id }}</a></td>
+            <td class="px-3 py-2 text-xs">{{ tr.phase or '-' }}</td>
+            <td class="px-3 py-2 text-xs">{{ tr.overall_status or '-' }}</td>
+            <td class="px-3 py-2 text-xs text-slate-500">{{ tr.last_update_posted_date or '-' }}</td>
+            <td class="px-3 py-2 text-xs text-slate-700">{{ tr.brief_title }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-sm text-slate-500">暂无关联试验</p>
+    {% endif %}
+  </div>
+
+  <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">关联医学文献 ({{ detail.evidence_docs | length }})</h2>
+    {% if detail.evidence_docs %}
+    <ul class="space-y-2 text-sm">
+      {% for doc in detail.evidence_docs %}
+      <li class="border-b border-slate-100 pb-2">
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">{{ doc.evidence_tier }}</span>
+          {% if doc.is_preprint %}<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">预印本</span>{% endif %}
+          <span>{{ doc.source_name }}</span>
+          <span>PMID: {{ doc.external_id }}</span>
+        </div>
+        <a href="{{ doc.url or '#' }}" target="_blank" class="mt-1 block font-medium text-indigo-600 hover:underline">{{ doc.title }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-slate-500">暂无关联文献</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

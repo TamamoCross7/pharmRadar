@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}采集与复核管理 - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">系统采集监控与人工复核台</h1>
+    <p class="mt-1 text-sm text-slate-500">查看多源同步流水、投喂公众号/CDE快讯、抓取标准 RSS，并对待审核药物代号执行人工复核</p>
+  </div>
+
+  {% if notice %}
+  <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+    {{ notice }}
+  </div>
+  {% endif %}
+
+  <!-- HITL Import & RSS Ingestion -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <form method="post" action="/admin/import/article" class="rounded-xl bg-white p-5 shadow-sm border border-slate-200 space-y-3">
+      <h2 class="text-base font-semibold text-slate-900">人工投喂快讯 / 公众号 / CDE 快照 (HITL)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">文章标题 *</label>
+          <input type="text" name="title" required placeholder="如：康方生物依沃西单抗 III 期 OS 阳性"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">来源名称</label>
+          <input type="text" name="source_name" value="医药魔方" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">原文链接 (可选，用于去重)</label>
+          <input type="url" name="url" placeholder="https://mp.weixin.qq.com/s/..."
+                 class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">证据等级</label>
+          <select name="evidence_tier" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+            <option value="L4" selected>L4 媒体快讯</option>
+            <option value="L3">L3 企业披露</option>
+            <option value="L2">L2 注册与顶刊</option>
+            <option value="L1">L1 官方监管</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">正文 / 核心数据片段 *</label>
+        <textarea name="content" rows="3" required placeholder="粘贴原文核心段落，系统将自动匹配库内抗癌药及 NCT 编号..."
+                  class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"></textarea>
+      </div>
+      <div class="flex items-center justify-between">
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600">
+          <input type="checkbox" name="use_llm" value="true" class="rounded border-slate-300" />
+          <span>调用已配置 LLM 抽取中文要点与 OS/PFS/ORR</span>
+        </label>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700">导入图谱</button>
+      </div>
+    </form>
+
+    <form method="post" action="/admin/import/rss" class="rounded-xl bg-white p-5 shadow-sm border border-slate-200 space-y-3 flex flex-col justify-between">
+      <div class="space-y-3">
+        <h2 class="text-base font-semibold text-slate-900">标准 RSS / Atom 订阅拉取</h2>
+        <p class="text-xs text-slate-500">支持接入 FierceBiotech、药企 Newsroom 或自托管公众号 RSS 流（自动过滤非肿瘤条目并幂等去重）。</p>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">RSS / Atom XML 地址 *</label>
+          <input type="url" name="feed_url" required placeholder="https://example.com/feed.xml"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">信源名称</label>
+            <input type="text" name="source_name" value="行业 RSS 快讯" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">证据等级</label>
+            <select name="evidence_tier" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+              <option value="L4" selected>L4 媒体快讯</option>
+              <option value="L3">L3 企业官网/披露</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600">
+          <input type="checkbox" name="oncology_only" value="true" checked class="rounded border-slate-300" />
+          <span>仅导入命中肿瘤关键词或抗癌药的文章</span>
+        </label>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">立即抓取导入</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Pending Drug Reviews -->
+  <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">待人工复核药物/代号队列 ({{ overview.pending_drugs | length }})</h2>
+    {% if overview.pending_drugs %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-xs text-slate-600">
+          <tr>
+            <th class="px-3 py-2 text-left">ID</th>
+            <th class="px-3 py-2 text-left">名称 / 研发代号</th>
+            <th class="px-3 py-2 text-left">推断模态</th>
+            <th class="px-3 py-2 text-left">最高阶段</th>
+            <th class="px-3 py-2 text-right">审核操作</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for drug in overview.pending_drugs %}
+          <tr>
+            <td class="px-3 py-2 text-xs text-slate-400">{{ drug.id }}</td>
+            <td class="px-3 py-2 font-medium text-indigo-600"><a href="/drugs/{{ drug.id }}" class="hover:underline">{{ drug.canonical_name }}</a></td>
+            <td class="px-3 py-2 text-xs">{{ drug.modality }}</td>
+            <td class="px-3 py-2 text-xs">{{ drug.highest_phase or '-' }}</td>
+            <td class="px-3 py-2 text-right">
+              <div class="inline-flex gap-2">
+                <form method="post" action="/admin/reviews/drugs/{{ drug.id }}">
+                  <input type="hidden" name="review_status" value="VERIFIED" />
+                  <button type="submit" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs hover:bg-emerald-700">确认有效</button>
+                </form>
+                <form method="post" action="/admin/reviews/drugs/{{ drug.id }}">
+                  <input type="hidden" name="review_status" value="REJECTED" />
+                  <button type="submit" class="px-2.5 py-1 rounded bg-rose-600 text-white text-xs hover:bg-rose-700">标记剔除</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-sm text-slate-500">当前暂无待复核项</p>
+    {% endif %}
+  </div>
+
+  <!-- Sync Runs -->
+  <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">近期采集任务日志 (最近 20 条)</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-xs text-slate-600">
+          <tr>
+            <th class="px-3 py-2 text-left">Run ID</th>
+            <th class="px-3 py-2 text-left">数据源</th>
+            <th class="px-3 py-2 text-left">状态</th>
+            <th class="px-3 py-2 text-right">拉取</th>
+            <th class="px-3 py-2 text-right">新增</th>
+            <th class="px-3 py-2 text-right">更新</th>
+            <th class="px-3 py-2 text-right">事件</th>
+            <th class="px-3 py-2 text-left">开始时间</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for row in overview.runs %}
+          <tr>
+            <td class="px-3 py-2 font-mono text-xs">#{{ row.run.id }}</td>
+            <td class="px-3 py-2 text-xs font-medium">{{ row.source_name }}</td>
+            <td class="px-3 py-2 text-xs">
+              <span class="px-2 py-0.5 rounded font-medium {% if row.run.status == 'SUCCESS' %}bg-emerald-100 text-emerald-700{% elif row.run.status == 'FAILED' %}bg-rose-100 text-rose-700{% else %}bg-amber-100 text-amber-700{% endif %}">
+                {{ row.run.status }}
+              </span>
+            </td>
+            <td class="px-3 py-2 text-right text-xs">{{ row.run.records_fetched }}</td>
+            <td class="px-3 py-2 text-right text-xs">{{ row.run.records_inserted }}</td>
+            <td class="px-3 py-2 text-right text-xs">{{ row.run.records_updated }}</td>
+            <td class="px-3 py-2 text-right text-xs">{{ row.run.events_generated }}</td>
+            <td class="px-3 py-2 text-xs text-slate-500">{{ row.run.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="px-3 py-6 text-center text-slate-500">暂无采集运行记录</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Data Source Registry -->
+  <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">精选信源注册表 ({{ overview.sources | length }})</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-xs text-slate-600">
+          <tr>
+            <th class="px-3 py-2 text-left">名称</th>
+            <th class="px-3 py-2 text-left">梯队</th>
+            <th class="px-3 py-2 text-left">采集级别</th>
+            <th class="px-3 py-2 text-left">类型</th>
+            <th class="px-3 py-2 text-left">状态</th>
+            <th class="px-3 py-2 text-left">最近水位线</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for src in overview.sources %}
+          <tr>
+            <td class="px-3 py-2 font-medium text-xs">{{ src.name }}</td>
+            <td class="px-3 py-2 text-xs">{{ src.tier }}</td>
+            <td class="px-3 py-2 text-xs">{{ src.collection_level }}</td>
+            <td class="px-3 py-2 text-xs text-slate-500">{{ src.source_kind }}</td>
+            <td class="px-3 py-2 text-xs">{% if src.is_enabled %}<span class="text-emerald-700 font-medium">启用</span>{% else %}<span class="text-slate-400">待接入</span>{% endif %}</td>
+            <td class="px-3 py-2 text-xs text-slate-500">{{ src.last_synced_at.strftime('%Y-%m-%d %H:%M') if src.last_synced_at else '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

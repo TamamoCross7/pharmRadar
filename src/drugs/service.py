@@ -1,0 +1,194 @@
+import re
+from typing import Any
+
+from sqlalchemy import desc, func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.approvals import models as approval_models
+from src.drugs.constants import EntityType
+from src.drugs.models import Drug, DrugTarget, EntityAlias, Target
+from src.drugs.schemas import (
+    DrugAliasOut,
+    DrugApprovalOut,
+    DrugDetail,
+    DrugTrialLinkOut,
+    LinkedEvidenceOut,
+    TargetLinkOut,
+)
+from src.intelligence import models as intelligence_models
+from src.trials import models as trial_models
+
+
+def normalize_alias_key(raw: str) -> str:
+    """Strip punctuation/whitespace and lowercase for deterministic alias lookup."""
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", raw.strip().lower())
+
+
+def _build_fts_prefix_query(raw: str) -> str:
+    """Convert user search text into safe SQLite FTS5 prefix tokens."""
+    tokens = re.findall(r"[A-Za-z0-9\u4e00-\u9fff]+", raw.strip())
+    if not tokens:
+        return ""
+    return " ".join(f'"{tok}"*' for tok in tokens)
+
+
+async def list_drugs(
+    session: AsyncSession,
+    *,
+    query: str | None = None,
+    limit: int = 20,
+    offset: int = 0,
+) -> tuple[int, list[Drug]]:
+    """List drugs with optional SQLite FTS5 (or LIKE fallback) search."""
+    if query and query.strip():
+        dialect_name = session.bind.dialect.name if session.bind is not None else ""
+        fts_query = _build_fts_prefix_query(query)
+        if dialect_name == "sqlite" and fts_query:
+            count_sql = text("SELECT COUNT(*) FROM drug_fts WHERE drug_fts MATCH :q")
+            total = int((await session.execute(count_sql, {"q": fts_query})).scalar_one())
+            ids_sql = text(
+                "SELECT rowid FROM drug_fts WHERE drug_fts MATCH :q "
+                "ORDER BY bm25(drug_fts) LIMIT :limit OFFSET :offset"
+            )
+            matched_ids = list(
+                (
+                    await session.execute(
+                        ids_sql,
+                        {"q": fts_query, "limit": limit, "offset": offset},
+                    )
+                ).scalars()
+            )
+            if not matched_ids:
+                return total, []
+            rows = list(
+                (await session.execute(select(Drug).where(Drug.id.in_(matched_ids)))).scalars()
+            )
+            order_map = {drug_id: idx for idx, drug_id in enumerate(matched_ids)}
+            rows.sort(key=lambda item: order_map.get(item.id, 0))
+            return total, rows
+
+        pattern = f"%{query.strip()}%"
+        stmt = select(Drug).where(
+            Drug.canonical_name.ilike(pattern)
+            | Drug.inn_name.ilike(pattern)
+            | Drug.description.ilike(pattern)
+        )
+        total_stmt = select(func.count()).select_from(stmt.subquery())
+        total = int((await session.execute(total_stmt)).scalar_one())
+        items = list(
+            (
+                await session.execute(stmt.order_by(Drug.id.desc()).limit(limit).offset(offset))
+            ).scalars()
+        )
+        return total, items
+
+    total = int((await session.execute(select(func.count(Drug.id)))).scalar_one())
+    items = list(
+        (
+            await session.execute(select(Drug).order_by(Drug.id.desc()).limit(limit).offset(offset))
+        ).scalars()
+    )
+    return total, items
+
+
+async def get_drug_by_id(session: AsyncSession, drug_id: int) -> Drug | None:
+    """Fetch a single drug by primary key."""
+    result = await session.execute(select(Drug).where(Drug.id == drug_id))
+    return result.scalar_one_or_none()
+
+
+async def get_drug_profile(session: AsyncSession, drug: Drug) -> DrugDetail:
+    """Build cross-entity drug profile: targets, aliases, approvals, trials, and evidence."""
+    target_rows = (
+        await session.execute(
+            select(Target, DrugTarget)
+            .join(DrugTarget, DrugTarget.target_id == Target.id)
+            .where(DrugTarget.drug_id == drug.id)
+            .order_by(desc(DrugTarget.is_primary), Target.hgnc_symbol)
+        )
+    ).all()
+    targets = [
+        TargetLinkOut(
+            id=tgt.id,
+            hgnc_symbol=tgt.hgnc_symbol,
+            name=tgt.name,
+            uniprot_accession=tgt.uniprot_accession,
+            action_type=dt.action_type,
+            mechanism_of_action=dt.mechanism_of_action,
+            is_primary=dt.is_primary,
+        )
+        for tgt, dt in target_rows
+    ]
+
+    alias_rows = (
+        await session.execute(
+            select(EntityAlias)
+            .where(EntityAlias.entity_type == EntityType.DRUG, EntityAlias.entity_id == drug.id)
+            .order_by(EntityAlias.id)
+        )
+    ).scalars()
+    aliases = [DrugAliasOut.model_validate(a) for a in alias_rows]
+
+    approval_rows = (
+        await session.execute(
+            select(approval_models.RegulatoryApproval)
+            .where(approval_models.RegulatoryApproval.drug_id == drug.id)
+            .order_by(desc(approval_models.RegulatoryApproval.approval_date))
+        )
+    ).scalars()
+    approvals = [DrugApprovalOut.model_validate(a) for a in approval_rows]
+
+    trial_rows = (
+        await session.execute(
+            select(trial_models.ClinicalTrial)
+            .join(
+                trial_models.TrialDrug,
+                trial_models.TrialDrug.clinical_trial_id == trial_models.ClinicalTrial.id,
+            )
+            .where(trial_models.TrialDrug.drug_id == drug.id)
+            .order_by(desc(trial_models.ClinicalTrial.last_update_posted_date))
+            .limit(20)
+        )
+    ).scalars()
+    trials = [DrugTrialLinkOut.model_validate(t) for t in trial_rows]
+
+    doc_rows = (
+        await session.execute(
+            select(intelligence_models.EvidenceDoc)
+            .join(
+                intelligence_models.DocEntityLink,
+                intelligence_models.DocEntityLink.doc_id == intelligence_models.EvidenceDoc.id,
+            )
+            .where(
+                intelligence_models.DocEntityLink.entity_type == EntityType.DRUG,
+                intelligence_models.DocEntityLink.entity_id == drug.id,
+                intelligence_models.DocEntityLink.doc_type
+                == intelligence_models.EvidenceDoc.doc_type,
+            )
+            .order_by(desc(intelligence_models.EvidenceDoc.published_at))
+            .limit(20)
+        )
+    ).scalars()
+    evidence_docs = [LinkedEvidenceOut.model_validate(d) for d in doc_rows]
+
+    base_data: dict[str, Any] = {
+        "id": drug.id,
+        "canonical_name": drug.canonical_name,
+        "inn_name": drug.inn_name,
+        "modality": drug.modality,
+        "highest_phase": drug.highest_phase,
+        "chembl_id": drug.chembl_id,
+        "fda_unii": drug.fda_unii,
+        "pubchem_cid": drug.pubchem_cid,
+        "review_status": drug.review_status,
+        "description": drug.description,
+        "extra_meta": drug.extra_meta,
+        "created_at": drug.created_at,
+        "updated_at": drug.updated_at,
+        "targets": targets,
+        "aliases": aliases,
+        "approvals": approvals,
+        "trials": trials,
+        "evidence_docs": evidence_docs,
+    }
+    return DrugDetail.model_validate(base_data)
