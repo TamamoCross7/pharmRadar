@@ -1,5 +1,6 @@
 # Virtual environments & Python artifacts
 .venv/
+backend/.venv/
 __pycache__/
 *.py[cod]
 *$py.class
@@ -8,16 +9,28 @@ __pycache__/
 .coverage
 htmlcov/
 
+# Frontend artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
 # Environment & secrets
 .env
 .env.*
 !.env.example
+backend/.env
+backend/.env.*
+!backend/config/.env.example
 
 # Local SQLite database & runtime data
 data/*.db
 data/*.db-*
 data/exports/
 data/reports/
+backend/data/*.db
+backend/data/*.db-*
+backend/data/exports/
+backend/data/reports/
 
 # Local reference HTML snapshots
 我建了一个全球抗癌药研发情报系统.html

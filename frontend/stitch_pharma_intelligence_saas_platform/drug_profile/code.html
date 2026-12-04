@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PharmRadar 工作台 — DS-8201 单药全景档案</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'deep-teal': '#0F766E',
+            'on-deep-teal': '#FFFFFF',
+            'lab-canvas': '#F8FAFC',
+            'panel-white': '#FFFFFF',
+            'slate-ink': '#0F172A',
+            'slate-muted': '#475569',
+            'hairline-border': '#E2E8F0',
+            'primary-99': '#F2FFFC',
+            'primary-95': '#B2FFF5',
+            'primary-90': '#9CF2E8',
+            'primary-40': '#006A63',
+            'primary-30': '#00504A',
+            'primary-20': '#003733',
+            'warning-95': '#FFEDE5',
+            'warning-90': '#FFDBCE',
+            'warning-30': '#763300',
+            'error-95': '#FFEDEC',
+            'error-90': '#FFDADB',
+            'error-30': '#920029',
+            'neutral-95': '#F1F5F9',
+            'light-primary-container': '#F0FDFA',
+            'light-on-primary-container': '#115E59',
+            'light-surface-variant': '#F1F5F9',
+          },
+          fontFamily: {
+            body: ['"Inter"', '"Noto Sans SC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-lab-canvas text-slate-ink font-body text-[14px] leading-[22px] antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+  <div class="min-h-screen flex">
+
+    <!-- Mobile Navigation Drawer Backdrop -->
+    <div id="mobile-nav-backdrop" class="hidden fixed inset-0 z-40 bg-slate-ink/30 lg:hidden" aria-hidden="true"></div>
+
+    <!-- Mobile Navigation Drawer -->
+    <aside id="mobile-nav-drawer" class="hidden fixed inset-y-0 left-0 z-50 w-64 bg-panel-white border-r border-hairline-border flex-col justify-between lg:hidden" aria-label="移动端导航菜单">
+      <div class="flex flex-col">
+        <div class="h-14 px-4 border-b border-hairline-border flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded bg-deep-teal text-on-deep-teal flex items-center justify-center shrink-0">
+              <i data-lucide="radar" class="w-4 h-4" stroke-width="1.5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-none font-semibold text-slate-ink">PharmRadar</span>
+              <span class="text-[12px] leading-[16px] text-slate-muted">抗癌药情报工作台</span>
+            </div>
+          </div>
+          <button id="mobile-nav-close" type="button" aria-label="关闭导航菜单" class="w-8 h-8 rounded border border-hairline-border flex items-center justify-center text-slate-muted hover:text-slate-ink">
+            <i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+        <nav class="p-2 flex flex-col gap-1" aria-label="工作台模块">
+          <a href="../_2/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>全球态势概览</span>
+          </a>
+          <a href="../_3/code.html" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <span class="flex items-center gap-2">
+              <i data-lucide="bell-ring" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span>突破与失败雷达</span>
+            </span>
+            <span class="font-mono text-[12px] px-1.5 py-0.5 rounded bg-error-95 text-error-30 border border-error-90 tabular-nums">12</span>
+          </a>
+          <a href="../saas_dashboard/code.html" aria-current="page" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium bg-light-primary-container text-light-on-primary-container border border-primary-90">
+            <i data-lucide="database" class="w-4 h-4 shrink-0 text-deep-teal" stroke-width="1.5"></i>
+            <span>抗癌药管线库</span>
+          </a>
+          <a href="../_1/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <i data-lucide="share-2" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>靶点竞争格局</span>
+          </a>
+          <a href="../trials_registry/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <i data-lucide="git-compare" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>临床试验追踪</span>
+          </a>
+          <a href="../ai/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>医学证据与终点</span>
+          </a>
+          <a href="../approvals_reports/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>监管获批与周报</span>
+          </a>
+          <a href="../admin_console/code.html" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <span class="flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span>采集与复核台</span>
+            </span>
+            <span class="font-mono text-[12px] px-1.5 py-0.5 rounded bg-warning-95 text-warning-30 border border-warning-90 tabular-nums">5</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Desktop Left Navigation Sidebar -->
+    <aside class="hidden lg:flex w-52 shrink-0 min-h-screen flex-col justify-between bg-panel-white border-r border-hairline-border">
+      <div class="flex flex-col">
+        <div class="h-14 px-4 border-b border-hairline-border flex items-center">
+          <a href="../_2/code.html" class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded bg-deep-teal text-on-deep-teal flex items-center justify-center shrink-0">
+              <i data-lucide="radar" class="w-4 h-4" stroke-width="1.5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-none font-semibold text-slate-ink">PharmRadar</span>
+              <span class="text-[12px] leading-[16px] text-slate-muted">抗癌药情报工作台</span>
+            </div>
+          </a>
+        </div>
+
+        <nav class="p-2 flex flex-col gap-1" aria-label="工作台模块">
+          <a href="../_2/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>全球态势概览</span>
+          </a>
+          <a href="../_3/code.html" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <span class="flex items-center gap-2">
+              <i data-lucide="bell-ring" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span>突破与失败雷达</span>
+            </span>
+            <span class="font-mono text-[12px] px-1.5 py-0.5 rounded bg-error-95 text-error-30 border border-error-90 tabular-nums">12</span>
+          </a>
+          <a href="../saas_dashboard/code.html" aria-current="page" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium bg-light-primary-container text-light-on-primary-container border border-primary-90">
+            <i data-lucide="database" class="w-4 h-4 shrink-0 text-deep-teal" stroke-width="1.5"></i>
+            <span>抗癌药管线库</span>
+          </a>
+          <a href="../_1/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="share-2" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>靶点竞争格局</span>
+          </a>
+          <a href="../trials_registry/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="git-compare" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>临床试验追踪</span>
+          </a>
+          <a href="../ai/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>医学证据与终点</span>
+          </a>
+          <a href="../approvals_reports/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>监管获批与周报</span>
+          </a>
+          <a href="../admin_console/code.html" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <span class="flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span>采集与复核台</span>
+            </span>
+            <span class="font-mono text-[12px] px-1.5 py-0.5 rounded bg-warning-95 text-warning-30 border border-warning-90 tabular-nums">5</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-hairline-border flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-medium text-slate-ink">多源增量同步正常</span>
+          <span class="font-mono text-[12px] text-slate-muted tabular-nums">v2.4</span>
+        </div>
+        <span class="text-[12px] text-slate-muted">CT.gov · openFDA · PubMed</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Command Bar -->
+      <header class="h-14 bg-panel-white border-b border-hairline-border px-4 lg:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="mobile-nav-open" type="button" aria-label="打开导航菜单" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded border border-hairline-border text-slate-ink hover:bg-neutral-95 shrink-0">
+            <i data-lucide="menu" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+          <a href="../saas_dashboard/code.html" class="inline-flex items-center gap-1 text-[13px] font-medium text-deep-teal hover:underline shrink-0">
+            <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i>
+            <span>返回抗癌药管线库</span>
+          </a>
+          <span class="hidden sm:inline text-hairline-border">/</span>
+          <span class="hidden sm:inline text-[13px] text-slate-muted truncate">单药全景档案 · DS-8201</span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="export-md-btn" type="button" class="inline-flex items-center justify-center gap-1.5 bg-deep-teal text-on-deep-teal px-3 py-1.5 rounded border border-deep-teal text-[13px] font-medium hover:bg-primary-40 transition-colors duration-150 ease-out">
+            <i data-lucide="file-down" class="w-4 h-4" stroke-width="1.5"></i>
+            <span>下载 Markdown 调研档案</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Body -->
+      <main class="p-4 lg:p-6 max-w-6xl w-full mx-auto flex flex-col gap-5">
+
+        <!-- Export Notice -->
+        <div id="profile-notice" class="hidden rounded-lg bg-light-primary-container border border-primary-90 px-4 py-2.5 flex items-center justify-between text-[13px] text-light-on-primary-container">
+          <span>已生成单药全景调研档案（drug_ds8201_profile.md）并触发下载。</span>
+          <button id="profile-notice-close" type="button" aria-label="关闭通知"><i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i></button>
+        </div>
+
+        <!-- Drug Identity Header Panel -->
+        <section class="bg-panel-white border border-hairline-border rounded-lg p-5 flex flex-col gap-4">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div class="flex flex-col gap-1.5">
+              <h1 class="text-[20px] leading-[28px] font-semibold text-slate-ink">DS-8201 (Trastuzumab Deruxtecan)</h1>
+              <p class="text-[14px] text-slate-muted">德曲妥珠单抗 · 第一三共 (Daiichi Sankyo) / 阿斯利康 (AstraZeneca)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-deep-teal text-on-deep-teal text-[12px] font-medium">最高阶段：Approved</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container border border-primary-90 text-[12px] font-medium">ADC（抗体偶联药物）</span>
+            </div>
+          </div>
+
+          <!-- External Identifiers Strip -->
+          <dl class="grid grid-cols-2 sm:grid-cols-4 border-t border-hairline-border pt-4 gap-4">
+            <div>
+              <dt class="text-[12px] text-slate-muted">ChEMBL 编号</dt>
+              <dd class="font-mono text-[13px] font-medium text-slate-ink tabular-nums mt-0.5">CHEMBL4297637</dd>
+            </div>
+            <div>
+              <dt class="text-[12px] text-slate-muted">FDA UNII</dt>
+              <dd class="font-mono text-[13px] font-medium text-slate-ink tabular-nums mt-0.5">5384H86P12</dd>
+            </div>
+            <div>
+              <dt class="text-[12px] text-slate-muted">CAS 登记号</dt>
+              <dd class="font-mono text-[13px] font-medium text-slate-ink tabular-nums mt-0.5">1826843-81-5</dd>
+            </div>
+            <div>
+              <dt class="text-[12px] text-slate-muted">载荷与 DAR</dt>
+              <dd class="font-mono text-[13px] font-medium text-slate-ink tabular-nums mt-0.5">DXd (Topo-I) · DAR 8</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Row 1: Targets & MoA + Aliases & Codes -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Targets & MoA (7 cols) -->
+          <section class="lg:col-span-7 bg-panel-white border border-hairline-border rounded-lg overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-hairline-border bg-light-surface-variant flex items-center justify-between">
+              <h2 class="text-[16px] leading-[24px] font-semibold text-slate-ink">作用靶点与机制 (2)</h2>
+              <a href="../_1/code.html" class="text-[13px] font-medium text-deep-teal hover:underline">查看靶点竞争热力图 ↗</a>
+            </div>
+            <div class="divide-y divide-hairline-border">
+              <div class="p-4 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[14px] font-semibold text-deep-teal">ERBB2 (HER2)</span>
+                  <span class="font-mono text-[12px] text-slate-muted tabular-nums">UniProt: P04626</span>
+                </div>
+                <div class="text-[13px] text-slate-ink">Receptor tyrosine-protein kinase erbB-2</div>
+                <p class="text-[13px] text-slate-muted">抗体端靶向结合肿瘤细胞表面 HER2 抗原，内吞后经溶酶体蛋白酶裂解可裂解四肽连接子，释放高膜渗透性拓扑异构酶 I 抑制剂 DXd 并产生旁观者效应。</p>
+              </div>
+              <div class="p-4 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[14px] font-semibold text-deep-teal">TOP1 (Topoisomerase I)</span>
+                  <span class="font-mono text-[12px] text-slate-muted tabular-nums">UniProt: P11387</span>
+                </div>
+                <div class="text-[13px] text-slate-ink">DNA topoisomerase 1</div>
+                <p class="text-[13px] text-slate-muted">载荷 DXd 靶向结合 TOP1-DNA 复合物，诱导 DNA 双链断裂及肿瘤细胞凋亡（IC50 优于 SN-38）。</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Aliases & Development Codes (5 cols) -->
+          <section class="lg:col-span-5 bg-panel-white border border-hairline-border rounded-lg overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-hairline-border bg-light-surface-variant flex items-center justify-between">
+              <h2 class="text-[16px] leading-[24px] font-semibold text-slate-ink">别名与研发代号 (5)</h2>
+              <span class="text-[12px] text-slate-muted">跨源归一化映射</span>
+            </div>
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-lab-canvas border-b border-hairline-border">
+                <tr>
+                  <th scope="col" class="px-4 py-2 text-[12px] font-medium text-slate-muted">名称 / 代号</th>
+                  <th scope="col" class="px-4 py-2 text-[12px] font-medium text-slate-muted text-right">类别</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hairline-border">
+                <tr>
+                  <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink">Trastuzumab deruxtecan</td>
+                  <td class="px-4 py-2.5 text-[12px] text-slate-muted text-right">INN 通用名</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink">德曲妥珠单抗</td>
+                  <td class="px-4 py-2.5 text-[12px] text-slate-muted text-right">中文通用名</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-ink">DS-8201 / DS-8201a</td>
+                  <td class="px-4 py-2.5 text-[12px] text-slate-muted text-right">研发代号</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-ink">T-DXd</td>
+                  <td class="px-4 py-2.5 text-[12px] text-slate-muted text-right">学术缩写</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 text-[13px] text-slate-ink">Enhertu / 优赫得</td>
+                  <td class="px-4 py-2.5 text-[12px] text-slate-muted text-right">商品名</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <!-- Row 2: Regulatory Approvals -->
+        <section class="bg-panel-white border border-hairline-border rounded-lg overflow-hidden">
+          <div class="px-4 py-3 border-b border-hairline-border bg-light-surface-variant flex items-center justify-between">
+            <h2 class="text-[16px] leading-[24px] font-semibold text-slate-ink">监管获批记录 (FDA / EMA / NMPA)</h2>
+            <a href="../approvals_reports/code.html" class="text-[13px] font-medium text-deep-teal hover:underline">查看全球监管获批库 ↗</a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-lab-canvas border-b border-hairline-border">
+                <tr>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">机构</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">申请号</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">批准日期</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">商品名</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">获批类型与适应症</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">官方文件</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hairline-border">
+                <tr class="hover:bg-lab-canvas">
+                  <td class="px-4 py-2.5 text-[13px] font-semibold text-slate-ink whitespace-nowrap">FDA</td>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-ink tabular-nums whitespace-nowrap">BLA 761139 (S028)</td>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2025-01-27</td>
+                  <td class="px-4 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">ENHERTU</td>
+                  <td class="px-4 py-2.5 text-[13px] text-slate-ink">补充生物制品许可（sBLA）：HR+/HER2-low 及 HER2-ultralow 转移性乳腺癌</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap"><a href="https://www.accessdata.fda.gov/" target="_blank" rel="noopener noreferrer" class="text-[13px] text-deep-teal hover:underline">查看 ↗</a></td>
+                </tr>
+                <tr class="hover:bg-lab-canvas">
+                  <td class="px-4 py-2.5 text-[13px] font-semibold text-slate-ink whitespace-nowrap">FDA</td>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-ink tabular-nums whitespace-nowrap">BLA 761139 (S024)</td>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2024-04-05</td>
+                  <td class="px-4 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">ENHERTU</td>
+                  <td class="px-4 py-2.5 text-[13px] text-slate-ink">加速批准（泛瘤种）：既往治疗的不可切除/转移性 HER2 阳性（IHC 3+）实体瘤</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap"><a href="https://www.accessdata.fda.gov/" target="_blank" rel="noopener noreferrer" class="text-[13px] text-deep-teal hover:underline">查看 ↗</a></td>
+                </tr>
+                <tr class="hover:bg-lab-canvas">
+                  <td class="px-4 py-2.5 text-[13px] font-semibold text-slate-ink whitespace-nowrap">EMA</td>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-ink tabular-nums whitespace-nowrap">EMEA/H/C/005124</td>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2023-07-17</td>
+                  <td class="px-4 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">Enhertu</td>
+                  <td class="px-4 py-2.5 text-[13px] text-slate-ink">适应症扩展：HER2-low 转移性乳腺癌及既往含铂化疗失败的 HER2 突变 NSCLC</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap"><a href="https://www.ema.europa.eu/" target="_blank" rel="noopener noreferrer" class="text-[13px] text-deep-teal hover:underline">查看 ↗</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Row 3: Linked Clinical Trials -->
+        <section class="bg-panel-white border border-hairline-border rounded-lg overflow-hidden">
+          <div class="px-4 py-3 border-b border-hairline-border bg-light-surface-variant flex items-center justify-between">
+            <h2 class="text-[16px] leading-[24px] font-semibold text-slate-ink">关联临床试验（重点追踪）</h2>
+            <a href="../trials_registry/code.html" class="text-[13px] font-medium text-deep-teal hover:underline">进入试验追踪库 ↗</a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-lab-canvas border-b border-hairline-border">
+                <tr>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">NCT 编号</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">阶段</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">状态</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">入组 N</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">最近更新</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">试验标题</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hairline-border">
+                <tr class="hover:bg-lab-canvas">
+                  <td class="px-4 py-2.5 font-mono text-[13px] tabular-nums whitespace-nowrap"><a href="../trials_registry/code.html" class="text-deep-teal hover:underline font-medium">NCT03529110</a></td>
+                  <td class="px-4 py-2.5 text-[13px] whitespace-nowrap">Phase III</td>
+                  <td class="px-4 py-2.5 text-[13px] whitespace-nowrap">Active, not recruiting</td>
+                  <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">524</td>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-11-18</td>
+                  <td class="px-4 py-2.5 text-[13px] text-slate-ink">DESTINY-Breast03: DS-8201a Versus T-DM1 for HER2-Positive Breast Cancer</td>
+                </tr>
+                <tr class="hover:bg-lab-canvas">
+                  <td class="px-4 py-2.5 font-mono text-[13px] tabular-nums whitespace-nowrap"><a href="../trials_registry/code.html" class="text-deep-teal hover:underline font-medium">NCT03734029</a></td>
+                  <td class="px-4 py-2.5 text-[13px] whitespace-nowrap">Phase III</td>
+                  <td class="px-4 py-2.5 text-[13px] whitespace-nowrap">Completed</td>
+                  <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">557</td>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2025-09-12</td>
+                  <td class="px-4 py-2.5 text-[13px] text-slate-ink">DESTINY-Breast04: DS-8201a Versus Investigator's Choice for HER2-Low Breast Cancer</td>
+                </tr>
+                <tr class="hover:bg-lab-canvas">
+                  <td class="px-4 py-2.5 font-mono text-[13px] tabular-nums whitespace-nowrap"><a href="../trials_registry/code.html" class="text-deep-teal hover:underline font-medium">NCT04494425</a></td>
+                  <td class="px-4 py-2.5 text-[13px] whitespace-nowrap">Phase III</td>
+                  <td class="px-4 py-2.5 text-[13px] whitespace-nowrap">Active, not recruiting</td>
+                  <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">866</td>
+                  <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-08-04</td>
+                  <td class="px-4 py-2.5 text-[13px] text-slate-ink">DESTINY-Breast06: Study of T-DXd vs Chemotherapy in HER2-Low, HR+ Breast Cancer</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Row 4: Linked Medical Evidence -->
+        <section class="bg-panel-white border border-hairline-border rounded-lg overflow-hidden">
+          <div class="px-4 py-3 border-b border-hairline-border bg-light-surface-variant flex items-center justify-between">
+            <h2 class="text-[16px] leading-[24px] font-semibold text-slate-ink">关联医学文献与证据 (3)</h2>
+            <a href="../ai/code.html" class="text-[13px] font-medium text-deep-teal hover:underline">进入原文分屏溯源 ↗</a>
+          </div>
+          <ul class="divide-y divide-hairline-border">
+            <li class="p-4 flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2 text-[12px] text-slate-muted">
+                <span class="px-2 py-0.5 rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 font-medium">L2 顶刊文献</span>
+                <span>N Engl J Med</span>
+                <span class="font-mono tabular-nums">PMID: 35665782</span>
+              </div>
+              <a href="../ai/code.html" class="text-[14px] font-medium text-deep-teal hover:underline">Trastuzumab Deruxtecan in Previously Treated HER2-Low Advanced Breast Cancer (DESTINY-Breast04)</a>
+            </li>
+            <li class="p-4 flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2 text-[12px] text-slate-muted">
+                <span class="px-2 py-0.5 rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 font-medium">L2 顶刊文献</span>
+                <span>The Lancet</span>
+                <span class="font-mono tabular-nums">PMID: 36495879</span>
+              </div>
+              <a href="../ai/code.html" class="text-[14px] font-medium text-deep-teal hover:underline">Trastuzumab deruxtecan versus trastuzumab emtansine in patients with HER2-positive metastatic breast cancer: updated results from DESTINY-Breast03</a>
+            </li>
+            <li class="p-4 flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2 text-[12px] text-slate-muted">
+                <span class="px-2 py-0.5 rounded bg-warning-95 text-warning-30 border border-warning-90 font-medium">L4 会议摘要 / 预印本</span>
+                <span>ASCO Annual Meeting 2024</span>
+                <span class="font-mono tabular-nums">LBA1000</span>
+              </div>
+              <a href="../ai/code.html" class="text-[14px] font-medium text-deep-teal hover:underline">Trastuzumab deruxtecan vs physician's choice of chemotherapy in HR+, HER2-low and HER2-ultralow mBC (DESTINY-Breast06)</a>
+            </li>
+          </ul>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      const openBtn = document.getElementById('mobile-nav-open');
+      const closeBtn = document.getElementById('mobile-nav-close');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const backdrop = document.getElementById('mobile-nav-backdrop');
+      function setMobileNav(open) {
+        drawer.classList.toggle('hidden', !open);
+        drawer.classList.toggle('flex', open);
+        backdrop.classList.toggle('hidden', !open);
+      }
+      if (openBtn) openBtn.addEventListener('click', () => setMobileNav(true));
+      if (closeBtn) closeBtn.addEventListener('click', () => setMobileNav(false));
+      if (backdrop) backdrop.addEventListener('click', () => setMobileNav(false));
+
+      const notice = document.getElementById('profile-notice');
+      document.getElementById('profile-notice-close').addEventListener('click', () => notice.classList.add('hidden'));
+
+      document.getElementById('export-md-btn').addEventListener('click', () => {
+        const md = [
+          '# DS-8201 (Trastuzumab Deruxtecan) 单药全景调研档案',
+          '',
+          '- 中文通用名：德曲妥珠单抗',
+          '- 研发机构：第一三共 / 阿斯利康',
+          '- 药物模态：ADC (DXd, DAR 8)',
+          '- 最高阶段：Approved',
+          '- 作用靶点：ERBB2 (HER2), TOP1',
+          '',
+          '## 关键临床证据',
+          '- DESTINY-Breast03 (NCT03529110): mPFS 28.8 vs 6.8m (HR 0.33)',
+          '- DESTINY-Breast04 (NCT03734029): HER2-low mBC mPFS 9.9 vs 5.1m (HR 0.50)'
+        ].join('\n');
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'drug_ds8201_profile.md';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        notice.classList.remove('hidden');
+      });
+    });
+  </script>
+</body>
+</html>

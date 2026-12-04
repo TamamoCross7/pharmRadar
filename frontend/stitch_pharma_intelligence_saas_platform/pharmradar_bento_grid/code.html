@@ -1,0 +1,657 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PharmRadar · 药研雷达 — 全球抗癌新药研发情报平台</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-teal': '#0F766E',
+        'on-deep-teal': '#FFFFFF',
+        'lab-canvas': '#F8FAFC',
+        'panel-white': '#FFFFFF',
+        'slate-ink': '#0F172A',
+        'slate-muted': '#475569',
+        'hairline-border': '#E2E8F0',
+        'primary-99': '#F2FFFC',
+        'primary-95': '#B2FFF5',
+        'primary-90': '#9CF2E8',
+        'primary-40': '#006A63',
+        'primary-30': '#00504A',
+        'primary-20': '#003733',
+        'info-95': '#EFEFFF',
+        'info-90': '#DCE1FF',
+        'info-30': '#0039B5',
+        'warning-95': '#FFEDE5',
+        'warning-90': '#FFDBCE',
+        'warning-30': '#763300',
+        'error-95': '#FFEDEC',
+        'error-90': '#FFDADB',
+        'error-30': '#920029',
+        'neutral-95': '#F1F5F9',
+        'neutral-90': '#E2E8F0',
+        'neutral-40': '#475569',
+        'neutral-30': '#334155',
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F0FDFA',
+        'light-on-primary-container': '#115E59',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#0F172A',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md': ['38px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</head>
+<body class="bg-lab-canvas text-slate-ink font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Site Navigation -->
+    <header class="sticky top-0 z-30 bg-panel-white border-b border-hairline-border">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-lg">
+        <a href="#top" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-8 h-8 rounded bg-deep-teal text-on-deep-teal flex items-center justify-center">
+            <i data-lucide="radar" class="w-4 h-4" stroke-width="1.5"></i>
+          </div>
+          <div class="flex items-baseline gap-gutter-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-slate-ink tracking-tight">PharmRadar</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-slate-muted">药研雷达</span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-gutter-xl" aria-label="Primary Navigation">
+          <a href="#bento-showcase" class="font-label text-label-lg text-slate-muted hover:text-slate-ink transition-colors duration-state-change">核心能力</a>
+          <a href="#pipeline-tile" class="font-label text-label-lg text-slate-muted hover:text-slate-ink transition-colors duration-state-change">临床管线库</a>
+          <a href="#provenance-tile" class="font-label text-label-lg text-slate-muted hover:text-slate-ink transition-colors duration-state-change">AI 证据溯源</a>
+          <a href="#sources-tile" class="font-label text-label-lg text-slate-muted hover:text-slate-ink transition-colors duration-state-change">数据源矩阵</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm bg-panel-white text-slate-ink px-gutter-md py-gutter-sm rounded border border-hairline-border hover:bg-neutral-95 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">预约产品演示</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-deep-teal text-on-deep-teal px-gutter-md py-gutter-sm rounded border border-deep-teal hover:bg-primary-40 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">进入工作台</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Swiss Editorial Hero Section -->
+      <section class="border-b border-hairline-border bg-panel-white">
+        <div class="max-w-7xl mx-auto px-gutter-lg py-section">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end">
+            <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+              <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container border border-primary-90 text-light-on-primary-container">
+                <!-- COMPONENT: badge-dot -->
+                <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Oncology MVP Live" class="inline-block w-2 h-2 rounded-full bg-deep-teal"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">抗癌药垂直赛道 · L1–L4 多源可溯源情报底座</span>
+              </div>
+
+              <!-- COMPONENT: typography-display -->
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-slate-ink text-balance">
+                全球抗癌新药研发的精密情报雷达
+              </h1>
+
+              <!-- COMPONENT: typography-body -->
+              <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-slate-muted max-w-prose text-pretty">
+                专为药企 BD 立项分析师与临床医学研究员打造。一次检索穿透抗癌药物、肿瘤靶点、癌种适应症、临床试验、研发机构与监管文献六大核心实体，让每一条管线跃升与终点数据皆可溯源。
+              </p>
+
+              <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+                <!-- COMPONENT: button-with-icon -->
+                <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-deep-teal text-on-deep-teal px-gutter-lg py-gutter-sm rounded border border-deep-teal hover:bg-primary-40 transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">探索抗癌药管线</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="1.5" aria-hidden="true"></i>
+                </button>
+
+                <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-lab-canvas border border-hairline-border text-slate-muted">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-muted" stroke-width="1.5"></i>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">工作台支持全局代号/靶点速查</span>
+                  <kbd class="font-mono text-mono-sm px-gutter-xs py-0.5 rounded bg-panel-white border border-hairline-border text-slate-ink">⌘K</kbd>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Editorial Metadata Column -->
+            <div class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-hairline-border pt-gutter-lg lg:pt-0 lg:pl-gutter-xl flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between border-b border-hairline-border pb-gutter-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-slate-muted">实时覆盖范围 (Oncology MVP)</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-teal tabular-nums">SYNC · 2026-12</span>
+              </div>
+              <dl class="grid grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <dt data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">肿瘤临床试验</dt>
+                  <dd data-design-text-token="headline-md" class="font-headline text-headline-md text-slate-ink font-mono tabular-nums">104,280</dd>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <dt data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">在研抗癌分子</dt>
+                  <dd data-design-text-token="headline-md" class="font-headline text-headline-md text-slate-ink font-mono tabular-nums">21,450</dd>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <dt data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">结构化临床终点</dt>
+                  <dd data-design-text-token="headline-md" class="font-headline text-headline-md text-slate-ink font-mono tabular-nums">318,900</dd>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <dt data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">精选高信噪比源</dt>
+                  <dd data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-teal font-mono tabular-nums">13 + 12</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bento Grid Product Showcase -->
+      <section id="bento-showcase" class="max-w-7xl mx-auto px-gutter-lg py-section flex flex-col gap-gutter-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-hairline-border pb-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-deep-teal">WORKBENCH PREVIEW · BENTO GRID</span>
+            <h2 data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-slate-ink">
+              高精度工作台局部实景
+            </h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-slate-muted max-w-md text-pretty">
+            浅色实验室底色、1px 精密线框与等宽数字对齐，适配长时间密集阅读与 PPT 汇报截图。
+          </p>
+        </div>
+
+        <!-- 12-Column Bento Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+
+          <!-- Bento Tile 1 (8 cols): 临床管线全景图与动态 Diff 追踪 -->
+          <article id="pipeline-tile" data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="lg:col-span-8 bg-panel-white border border-hairline-border rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <i data-lucide="table-2" class="w-4 h-4 text-deep-teal" stroke-width="1.5"></i>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-slate-ink">临床管线全景图与字段级 Diff 追踪</h3>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-muted">
+                  点击任意试验行即可在右侧滑出溯源抽屉，保留筛选上下文不中断。
+                </p>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="px-gutter-sm py-0.5 rounded bg-lab-canvas border border-hairline-border font-label text-label-sm text-slate-ink">Compact 38px</span>
+                <span class="px-gutter-sm py-0.5 rounded bg-light-primary-container border border-primary-90 font-mono text-mono-sm text-light-on-primary-container tabular-nums">90d Diff</span>
+              </div>
+            </header>
+
+            <!-- Embedded Workbench Table Preview -->
+            <div class="w-full overflow-x-auto border border-hairline-border rounded">
+              <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-light-surface-variant border-b border-hairline-border">
+                    <tr>
+                      <th scope="col" class="px-gutter-md py-gutter-sm text-slate-muted">
+                        <span data-design-text-token="label-md" class="font-label text-label-md">药物代号 / 靶点</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-sm text-slate-muted">
+                        <span data-design-text-token="label-md" class="font-label text-label-md">临床编号</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-sm text-slate-muted">
+                        <span data-design-text-token="label-md" class="font-label text-label-md">最高阶段</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-sm text-slate-muted">
+                        <span data-design-text-token="label-md" class="font-label text-label-md">近期变更 Diff</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-sm text-slate-muted text-right">
+                        <span data-design-text-token="label-md" class="font-label text-label-md">ORR / mPFS</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-hairline-border">
+                    <tr class="hover:bg-lab-canvas transition-colors duration-state-change">
+                      <td class="px-gutter-md py-gutter-sm">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium text-slate-ink">DS-8201 (T-DXd)</span>
+                          <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">HER2 · ADC</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm tabular-nums">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-ink">NCT03529110</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm">
+                        <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-deep-teal text-on-deep-teal font-label text-label-sm">Approved</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-teal">FDA sBLA 获批</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm text-right tabular-nums">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-ink">79.7% · 28.8m</span>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-lab-canvas transition-colors duration-state-change">
+                      <td class="px-gutter-md py-gutter-sm">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium text-slate-ink">SKB264 (MK-2870)</span>
+                          <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">TROP2 · ADC</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm tabular-nums">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-ink">NCT05347134</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm">
+                        <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-primary-99 text-primary-30 border border-primary-90 font-label text-label-sm">Phase III</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm tabular-nums">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted">N: 320 → 398</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm text-right tabular-nums">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-ink">43.6% · 11.1m</span>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-lab-canvas transition-colors duration-state-change">
+                      <td class="px-gutter-md py-gutter-sm">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium text-slate-ink">AK112 (依沃西单抗)</span>
+                          <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">PD-1 / VEGF · 双抗</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm tabular-nums">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-ink">NCT05499390</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm">
+                        <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container border border-primary-90 font-label text-label-sm">Phase II/III</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-teal">PFS 期中阳性</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm text-right tabular-nums">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-ink">50.6% · 11.1m</span>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-lab-canvas transition-colors duration-state-change">
+                      <td class="px-gutter-md py-gutter-sm">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium text-slate-ink">BPI-421286</span>
+                          <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">KRAS G12C · 小分子</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm tabular-nums">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-ink">NCT05781920</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm">
+                        <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-error-95 text-error-30 border border-error-90 font-label text-label-sm">Terminated</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-error-30">管线战略终止</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-sm text-right tabular-nums">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted">—</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bento Tile 2 (4 cols): AI 文献与终点溯源 -->
+          <article id="provenance-tile" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-4 bg-panel-white border border-hairline-border rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <i data-lucide="file-search" class="w-4 h-4 text-deep-teal" stroke-width="1.5"></i>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-slate-ink">AI 文献与终点溯源</h3>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-muted">点击角标，右侧分屏高亮定位原始出处。</p>
+              </div>
+            </header>
+
+            <div class="flex flex-col gap-gutter-md">
+              <!-- AI Synthesis Snippet -->
+              <div class="p-gutter-md rounded bg-lab-canvas border border-hairline-border flex flex-col gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-teal">AI 结构化摘要 · HER2-low mBC</span>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-ink leading-relaxed">
+                  在既往接受过化疗的 HER2-low 转移性乳腺癌患者中，T-DXd 组中位 PFS 达 <span class="font-mono tabular-nums font-medium">9.9</span> 个月（对照组 <span class="font-mono tabular-nums">5.1</span> 个月），疾病进展或死亡风险降低 <span class="font-mono tabular-nums font-medium">49%</span>
+                  <button type="button" data-cite="nct" class="cite-btn inline-flex items-center px-1.5 py-0.5 rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 font-mono text-mono-sm ml-1 cursor-pointer">[NCT03734029]</button>
+                  <button type="button" data-cite="nejm" class="cite-btn inline-flex items-center px-1.5 py-0.5 rounded bg-panel-white text-slate-muted border border-hairline-border font-mono text-mono-sm ml-1 cursor-pointer">[NEJM 2022]</button>
+                </p>
+              </div>
+
+              <!-- Highlighted Source Excerpt -->
+              <div id="provenance-excerpt" class="p-gutter-md rounded bg-light-primary-container border border-primary-90 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span id="excerpt-badge" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-container">L2 临床注册 · ClinicalTrials.gov</span>
+                  <span id="excerpt-id" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-primary-container tabular-nums">NCT03734029</span>
+                </div>
+                <p id="excerpt-text" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-20">
+                  Primary Outcome: PFS by BICR in HR+ cohort: 10.1 vs 5.4 mo (HR 0.51; 95% CI 0.40–0.64; p &lt; 0.0001).
+                </p>
+              </div>
+            </div>
+
+            <footer class="pt-gutter-sm border-t border-hairline-border flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">证据等级强制绑定</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-teal">100% Traceable</span>
+            </footer>
+          </article>
+
+          <!-- Bento Tile 3 (5 cols): 靶点知识图谱 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="lg:col-span-5 bg-panel-white border border-hairline-border rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <i data-lucide="share-2" class="w-4 h-4 text-deep-teal" stroke-width="1.5"></i>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-slate-ink">靶点知识图谱与竞争格局</h3>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-muted">
+                  Hub-and-Spoke 规范主档，串联靶点基因、通路与肿瘤适应症树。
+                </p>
+              </div>
+            </header>
+
+            <!-- Precision SVG Knowledge Graph -->
+            <div class="bg-lab-canvas border border-hairline-border rounded p-gutter-md flex items-center justify-center">
+              <svg viewBox="0 0 420 210" class="w-full h-44" role="img" aria-label="ERBB2 Target Knowledge Graph">
+                <!-- Connector Lines -->
+                <line x1="210" y1="105" x2="78" y2="48" stroke="#CBD5E1" stroke-width="1.2"></line>
+                <line x1="210" y1="105" x2="78" y2="162" stroke="#CBD5E1" stroke-width="1.2"></line>
+                <line x1="210" y1="105" x2="342" y2="48" stroke="#0F766E" stroke-width="1.5"></line>
+                <line x1="210" y1="105" x2="342" y2="162" stroke="#CBD5E1" stroke-width="1.2"></line>
+
+                <!-- Center Hub: Target -->
+                <rect x="150" y="81" width="120" height="48" rx="6" fill="#0F766E"></rect>
+                <text x="210" y="102" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">ERBB2 (HER2)</text>
+                <text x="210" y="118" text-anchor="middle" fill="#B2FFF5" font-family="Inter, sans-serif" font-size="10">UniProt: P04626</text>
+
+                <!-- Top Left: Drug -->
+                <rect x="16" y="24" width="124" height="44" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"></rect>
+                <text x="78" y="43" text-anchor="middle" fill="#0F172A" font-family="Inter, sans-serif" font-size="11" font-weight="600">DS-8201 / RC48</text>
+                <text x="78" y="58" text-anchor="middle" fill="#475569" font-family="Inter, sans-serif" font-size="10">药物主档 · ADC</text>
+
+                <!-- Bottom Left: Indication -->
+                <rect x="16" y="140" width="124" height="44" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"></rect>
+                <text x="78" y="159" text-anchor="middle" fill="#0F172A" font-family="Inter, sans-serif" font-size="11" font-weight="600">NSCLC · BRCA</text>
+                <text x="78" y="174" text-anchor="middle" fill="#475569" font-family="Inter, sans-serif" font-size="10">OncoTree 癌种树</text>
+
+                <!-- Top Right: Trial -->
+                <rect x="280" y="24" width="124" height="44" rx="6" fill="#F0FDFA" stroke="#9CF2E8" stroke-width="1"></rect>
+                <text x="342" y="43" text-anchor="middle" fill="#115E59" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">DESTINY-04</text>
+                <text x="342" y="58" text-anchor="middle" fill="#0F766E" font-family="Inter, sans-serif" font-size="10">Phase III · 557 例</text>
+
+                <!-- Bottom Right: Evidence -->
+                <rect x="280" y="140" width="124" height="44" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"></rect>
+                <text x="342" y="159" text-anchor="middle" fill="#0F172A" font-family="Inter, sans-serif" font-size="11" font-weight="600">FDA / ASCO</text>
+                <text x="342" y="174" text-anchor="middle" fill="#475569" font-family="Inter, sans-serif" font-size="10">L1 监管 &amp; 会议摘要</text>
+              </svg>
+            </div>
+
+            <div class="flex items-center justify-between text-slate-muted pt-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">三层别名消歧 · entity_alias</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-ink tabular-nums">DS-8201 = T-DXd = 德曲妥珠单抗</span>
+            </div>
+          </article>
+
+          <!-- Bento Tile 4 (7 cols): L1-L4 多源采集与肿瘤垂直信源矩阵 -->
+          <article id="sources-tile" data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="lg:col-span-7 bg-panel-white border border-hairline-border rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <i data-lucide="layers" class="w-4 h-4 text-deep-teal" stroke-width="1.5"></i>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-slate-ink">L1–L4 分级采集与高信噪比肿瘤白名单</h3>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-muted">
+                  从 50 个泛生命科学库中精选 13 个高价值肿瘤核心源，降低 70%+ 抓取噪音。
+                </p>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-light-primary-container border border-primary-90 font-label text-label-sm text-light-on-primary-container">合规零反爬</span>
+            </header>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <div class="p-gutter-md rounded bg-lab-canvas border border-hairline-border flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-teal font-semibold">L1 官方 REST API</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">实时异步</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-ink">
+                  ClinicalTrials.gov v2 · openFDA · PubMed · ChEMBL · UniProt · SEC EDGAR (8-K/10-K)
+                </p>
+              </div>
+
+              <div class="p-gutter-md rounded bg-lab-canvas border border-hairline-border flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-teal font-semibold">L2 官方定期 Bulk</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">全量 Diff</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-ink">
+                  FDA Orange/Purple Book · 欧盟 EMA 每日药品全表 · WHO ICTRP (含中国 ChiCTR)
+                </p>
+              </div>
+
+              <div class="p-gutter-md rounded bg-lab-canvas border border-hairline-border flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-ink font-semibold">L3 药企一手披露</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">RSS / 18A</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-ink">
+                  Roche · 第一三共 · 礼来 · 恒瑞 · 信达 · 康方 · 科伦博泰官方 IR 与港交所 18A 公告
+                </p>
+              </div>
+
+              <div class="p-gutter-md rounded bg-lab-canvas border border-hairline-border flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-ink font-semibold">L4 会议与垂直精选</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">HITL 投喂</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-ink">
+                  ASCO · ESMO · AACR · ASH · SITC 摘要与 12 个高信噪比肿瘤医药垂直信源
+                </p>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Role-Specific Workflows (BD Analysts & Clinical Researchers) -->
+      <section class="border-t border-hairline-border bg-panel-white">
+        <div class="max-w-7xl mx-auto px-gutter-lg py-section">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl">
+            <div class="flex flex-col gap-gutter-md pr-0 md:pr-gutter-lg border-b md:border-b-0 md:border-r border-hairline-border pb-gutter-lg md:pb-0">
+              <div class="flex items-center gap-gutter-sm text-deep-teal">
+                <i data-lucide="briefcase" class="w-4 h-4" stroke-width="1.5"></i>
+                <span data-design-text-token="label-md" class="font-label text-label-md">FOR BD &amp; STRATEGY ANALYSTS</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-slate-ink">药企 BD 与立项分析师</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-slate-muted text-pretty">
+                通过“靶点 × 癌种 × 临床阶段”竞争热力图快速评估赛道拥挤度；利用财报季 Pipeline 快照季度对账，第一时间识别竞品“静默砍线”与 License-in/out 交易窗口。
+              </p>
+              <ul class="flex flex-col gap-gutter-sm pt-gutter-xs text-body-sm text-slate-ink">
+                <li class="flex items-center gap-gutter-sm">
+                  <i data-lucide="check" class="w-4 h-4 text-deep-teal shrink-0" stroke-width="1.5"></i>
+                  <span>一键导出单药尽调档案（Markdown / Excel）与周报</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <i data-lucide="check" class="w-4 h-4 text-deep-teal shrink-0" stroke-width="1.5"></i>
+                  <span>FDA Orange Book 化合物专利与独占期到期预警</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md pl-0 md:pl-gutter-lg">
+              <div class="flex items-center gap-gutter-sm text-deep-teal">
+                <i data-lucide="microscope" class="w-4 h-4" stroke-width="1.5"></i>
+                <span data-design-text-token="label-md" class="font-label text-label-md">FOR CLINICAL &amp; MEDICAL RESEARCHERS</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-slate-ink">临床研发与医学研究员</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-slate-muted text-pretty">
+                结构化对齐肿瘤核心临床终点（OS、PFS、ORR、DoR、HR 与 3 级以上 TRAE），关联试验入组线数、伴随诊断生物标志物与原始顶刊摘要。
+              </p>
+              <ul class="flex flex-col gap-gutter-sm pt-gutter-xs text-body-sm text-slate-ink">
+                <li class="flex items-center gap-gutter-sm">
+                  <i data-lucide="check" class="w-4 h-4 text-deep-teal shrink-0" stroke-width="1.5"></i>
+                  <span>右侧滑出抽屉对照原文，不打断列表筛选心流</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <i data-lucide="check" class="w-4 h-4 text-deep-teal shrink-0" stroke-width="1.5"></i>
+                  <span>保留 ClinicalTrials 招募状态与样本量变更历史</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Closing Editorial CTA -->
+      <section class="border-t border-hairline-border bg-lab-canvas">
+        <div class="max-w-7xl mx-auto px-gutter-lg py-section flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-slate-ink">
+              让每一次抗癌药立项都有据可查
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-slate-muted">
+              立即进入 PharmRadar 抗癌药情报工作台，或预约针对您研发管线的定制演示。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+            <button data-component-id="button-secondary-footer" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-panel-white text-slate-ink px-gutter-lg py-gutter-sm rounded border border-hairline-border hover:bg-neutral-95 transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">预约产品演示</span>
+            </button>
+            <button data-component-id="button-primary-footer" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-deep-teal text-on-deep-teal px-gutter-lg py-gutter-sm rounded border border-deep-teal hover:bg-primary-40 transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">进入工作台</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-hairline-border bg-panel-white">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm text-slate-muted">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink">PharmRadar · 药研雷达</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">全球抗癌新药研发情报平台</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-muted">
+          数据仅供生物医药科研与立项调研参考，结论均须溯源核对原始官方文件。
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Interactive Citation Provenance Preview Script -->
+  <script>
+    (function () {
+      const citations = {
+        nct: {
+          badge: 'L2 临床注册 · ClinicalTrials.gov',
+          id: 'NCT03734029',
+          text: 'Primary Outcome: PFS by BICR in HR+ cohort: 10.1 vs 5.4 mo (HR 0.51; 95% CI 0.40–0.64; p < 0.0001).'
+        },
+        nejm: {
+          badge: 'L2 顶刊文献 · NEJM 2022; 387:9-20',
+          id: 'PMID: 35665782',
+          text: 'Overall survival was 23.9 months in the trastuzumab deruxtecan group and 17.5 months in the physician’s-choice group (HR 0.64; p = 0.003).'
+        }
+      };
+
+      const buttons = document.querySelectorAll('.cite-btn');
+      const badgeEl = document.getElementById('excerpt-badge');
+      const idEl = document.getElementById('excerpt-id');
+      const textEl = document.getElementById('excerpt-text');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-cite');
+          const data = citations[key];
+          if (!data) return;
+
+          buttons.forEach((b) => {
+            b.classList.remove('bg-light-primary-container', 'text-light-on-primary-container', 'border-primary-90');
+            b.classList.add('bg-panel-white', 'text-slate-muted', 'border-hairline-border');
+          });
+          btn.classList.remove('bg-panel-white', 'text-slate-muted', 'border-hairline-border');
+          btn.classList.add('bg-light-primary-container', 'text-light-on-primary-container', 'border-primary-90');
+
+          badgeEl.textContent = data.badge;
+          idEl.textContent = data.id;
+          textEl.textContent = data.text;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

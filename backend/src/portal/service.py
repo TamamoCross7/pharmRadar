@@ -1,0 +1,566 @@
+import re
+import time
+from datetime import date
+from typing import Any
+
+from sqlalchemy import desc, func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.approvals import models as approval_models
+from src.drugs import models as drug_models
+from src.drugs import service as drug_service
+from src.drugs.constants import EntityType, ReviewStatus
+from src.drugs.exceptions import DrugNotFoundException
+from src.ingestion import models as ingestion_models
+from src.intelligence import models as intelligence_models
+from src.intelligence.constants import EventType
+from src.trials import models as trial_models
+
+_DASHBOARD_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+_CACHE_TTL_SECONDS = 60.0
+
+
+def invalidate_dashboard_cache() -> None:
+    """Clear the dashboard TTL cache."""
+    _DASHBOARD_CACHE.clear()
+
+
+def _build_fts_query(raw: str) -> str:
+    tokens = re.findall(r"[A-Za-z0-9\u4e00-\u9fff]+", raw.strip())
+    if not tokens:
+        return ""
+    return " ".join(f'"{tok}"*' for tok in tokens)
+
+
+async def _count_subquery(session: AsyncSession, stmt: Any) -> int:
+    count_stmt = select(func.count()).select_from(stmt.subquery())
+    return int((await session.execute(count_stmt)).scalar_one())
+
+
+async def get_dashboard_stats(session: AsyncSession) -> dict[str, Any]:
+    """Compute global oncology dashboard metrics and chart series via SQL aggregation."""
+    cache_key = str(session.bind.url) if session.bind is not None else "default"
+    now = time.monotonic()
+    cached = _DASHBOARD_CACHE.get(cache_key)
+    if cached is not None and (now - cached[0]) < _CACHE_TTL_SECONDS:
+        return cached[1]
+
+    drug_count = int((await session.execute(select(func.count(drug_models.Drug.id)))).scalar_one())
+    target_count = int(
+        (await session.execute(select(func.count(drug_models.Target.id)))).scalar_one()
+    )
+    trial_count = int(
+        (await session.execute(select(func.count(trial_models.ClinicalTrial.id)))).scalar_one()
+    )
+    event_count = int(
+        (await session.execute(select(func.count(intelligence_models.RdEvent.id)))).scalar_one()
+    )
+    approval_count = int(
+        (
+            await session.execute(select(func.count(approval_models.RegulatoryApproval.id)))
+        ).scalar_one()
+    )
+    evidence_count = int(
+        (await session.execute(select(func.count(intelligence_models.EvidenceDoc.id)))).scalar_one()
+    )
+    result_count = int(
+        (await session.execute(select(func.count(trial_models.ClinicalResult.id)))).scalar_one()
+    )
+    pending_review_count = int(
+        (
+            await session.execute(
+                select(func.count(drug_models.Drug.id)).where(
+                    drug_models.Drug.review_status == ReviewStatus.PENDING
+                )
+            )
+        ).scalar_one()
+    )
+
+    phase_rows = (
+        await session.execute(
+            select(
+                func.coalesce(trial_models.ClinicalTrial.phase, "UNSPECIFIED"),
+                func.count(trial_models.ClinicalTrial.id),
+            )
+            .group_by(trial_models.ClinicalTrial.phase)
+            .order_by(desc(func.count(trial_models.ClinicalTrial.id)))
+        )
+    ).all()
+    phase_dist = [{"name": row[0], "value": int(row[1])} for row in phase_rows]
+
+    modality_rows = (
+        await session.execute(
+            select(drug_models.Drug.modality, func.count(drug_models.Drug.id))
+            .group_by(drug_models.Drug.modality)
+            .order_by(desc(func.count(drug_models.Drug.id)))
+        )
+    ).all()
+    modality_dist = [{"name": row[0], "value": int(row[1])} for row in modality_rows]
+
+    target_rows = (
+        await session.execute(
+            select(
+                drug_models.Target.hgnc_symbol,
+                func.count(drug_models.DrugTarget.drug_id).label("cnt"),
+            )
+            .join(
+                drug_models.DrugTarget,
+                drug_models.DrugTarget.target_id == drug_models.Target.id,
+            )
+            .group_by(drug_models.Target.id, drug_models.Target.hgnc_symbol)
+            .order_by(desc("cnt"), drug_models.Target.hgnc_symbol)
+            .limit(12)
+        )
+    ).all()
+    top_targets = [{"name": row[0], "value": int(row[1])} for row in target_rows]
+
+    event_type_rows = (
+        await session.execute(
+            select(
+                intelligence_models.RdEvent.event_type,
+                func.count(intelligence_models.RdEvent.id),
+            )
+            .group_by(intelligence_models.RdEvent.event_type)
+            .order_by(desc(func.count(intelligence_models.RdEvent.id)))
+        )
+    ).all()
+    event_type_dist = [{"name": row[0], "value": int(row[1])} for row in event_type_rows]
+
+    recent_events = list(
+        (
+            await session.execute(
+                select(intelligence_models.RdEvent)
+                .order_by(
+                    desc(intelligence_models.RdEvent.event_date),
+                    desc(intelligence_models.RdEvent.id),
+                )
+                .limit(8)
+            )
+        ).scalars()
+    )
+
+    p0_sources = list(
+        (
+            await session.execute(
+                select(ingestion_models.DataSource)
+                .where(ingestion_models.DataSource.is_enabled.is_(True))
+                .order_by(ingestion_models.DataSource.tier, ingestion_models.DataSource.id)
+            )
+        ).scalars()
+    )
+    source_health: list[dict[str, Any]] = []
+    for src in p0_sources:
+        latest_run = (
+            await session.execute(
+                select(ingestion_models.SyncRun)
+                .where(ingestion_models.SyncRun.data_source_id == src.id)
+                .order_by(desc(ingestion_models.SyncRun.id))
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        source_health.append(
+            {
+                "code": src.code,
+                "name": src.name,
+                "tier": src.tier,
+                "collection_level": src.collection_level,
+                "last_synced_at": src.last_synced_at,
+                "latest_status": latest_run.status if latest_run else "NEVER_RUN",
+                "latest_fetched": latest_run.records_fetched if latest_run else 0,
+            }
+        )
+
+    payload = {
+        "counts": {
+            "drug_count": drug_count,
+            "target_count": target_count,
+            "trial_count": trial_count,
+            "event_count": event_count,
+            "approval_count": approval_count,
+            "evidence_count": evidence_count,
+            "result_count": result_count,
+            "pending_review_count": pending_review_count,
+        },
+        "phase_dist": phase_dist,
+        "modality_dist": modality_dist,
+        "top_targets": top_targets,
+        "event_type_dist": event_type_dist,
+        "recent_events": recent_events,
+        "source_health": source_health,
+    }
+    _DASHBOARD_CACHE[cache_key] = (now, payload)
+    return payload
+
+
+async def search_drugs_portal(
+    session: AsyncSession,
+    *,
+    q: str | None = None,
+    modality: str | None = None,
+    phase: str | None = None,
+    target_symbol: str | None = None,
+    review_status: str | None = None,
+    limit: int = 30,
+    offset: int = 0,
+) -> tuple[int, list[dict[str, Any]]]:
+    """Search drugs combining SQLite FTS5, entity_alias normalized lookup, and target filter."""
+    stmt = select(drug_models.Drug)
+
+    if q and q.strip():
+        matched_ids: set[int] = set()
+        dialect_name = session.bind.dialect.name if session.bind is not None else ""
+        fts_query = _build_fts_query(q)
+        if dialect_name == "sqlite" and fts_query:
+            fts_ids = (
+                await session.execute(
+                    text("SELECT rowid FROM drug_fts WHERE drug_fts MATCH :q LIMIT 500"),
+                    {"q": fts_query},
+                )
+            ).scalars()
+            matched_ids.update(fts_ids)
+
+        norm_q = drug_service.normalize_alias_key(q)
+        if norm_q:
+            alias_ids = (
+                await session.execute(
+                    select(drug_models.EntityAlias.entity_id).where(
+                        drug_models.EntityAlias.entity_type == EntityType.DRUG,
+                        drug_models.EntityAlias.normalized_key.like(f"%{norm_q}%"),
+                    )
+                )
+            ).scalars()
+            matched_ids.update(alias_ids)
+
+        if matched_ids:
+            stmt = stmt.where(drug_models.Drug.id.in_(matched_ids))
+        else:
+            pattern = f"%{q.strip()}%"
+            stmt = stmt.where(
+                drug_models.Drug.canonical_name.ilike(pattern)
+                | drug_models.Drug.inn_name.ilike(pattern)
+            )
+
+    if modality:
+        stmt = stmt.where(drug_models.Drug.modality == modality)
+    if phase:
+        stmt = stmt.where(drug_models.Drug.highest_phase == phase)
+    if review_status:
+        stmt = stmt.where(drug_models.Drug.review_status == review_status)
+    if target_symbol and target_symbol.strip():
+        stmt = (
+            stmt.join(
+                drug_models.DrugTarget,
+                drug_models.DrugTarget.drug_id == drug_models.Drug.id,
+            )
+            .join(
+                drug_models.Target,
+                drug_models.Target.id == drug_models.DrugTarget.target_id,
+            )
+            .where(func.upper(drug_models.Target.hgnc_symbol) == target_symbol.strip().upper())
+        )
+
+    total = await _count_subquery(session, stmt)
+
+    trial_cnt_sub = (
+        select(
+            trial_models.TrialDrug.drug_id,
+            func.count(trial_models.TrialDrug.id).label("trial_cnt"),
+        )
+        .group_by(trial_models.TrialDrug.drug_id)
+        .subquery()
+    )
+
+    filtered_sub = stmt.subquery()
+    rows = (
+        await session.execute(
+            select(
+                drug_models.Drug,
+                func.coalesce(trial_cnt_sub.c.trial_cnt, 0).label("trial_cnt"),
+            )
+            .join(filtered_sub, drug_models.Drug.id == filtered_sub.c.id)
+            .outerjoin(trial_cnt_sub, trial_cnt_sub.c.drug_id == drug_models.Drug.id)
+            .order_by(desc("trial_cnt"), drug_models.Drug.id)
+            .limit(limit)
+            .offset(offset)
+        )
+    ).all()
+
+    page_drug_ids = [drug.id for drug, _ in rows]
+    targets_by_drug: dict[int, list[str]] = {did: [] for did in page_drug_ids}
+    if page_drug_ids:
+        t_rows = (
+            await session.execute(
+                select(drug_models.DrugTarget.drug_id, drug_models.Target.hgnc_symbol)
+                .join(
+                    drug_models.Target,
+                    drug_models.Target.id == drug_models.DrugTarget.target_id,
+                )
+                .where(drug_models.DrugTarget.drug_id.in_(page_drug_ids))
+                .order_by(drug_models.Target.hgnc_symbol)
+            )
+        ).all()
+        for did, symbol in t_rows:
+            targets_by_drug[did].append(symbol)
+
+    items = [
+        {
+            "drug": drug,
+            "trial_count": int(cnt),
+            "targets": targets_by_drug.get(drug.id, []),
+        }
+        for drug, cnt in rows
+    ]
+    return total, items
+
+
+async def search_trials_portal(
+    session: AsyncSession,
+    *,
+    q: str | None = None,
+    phase: str | None = None,
+    overall_status: str | None = None,
+    has_results: bool | None = None,
+    limit: int = 30,
+    offset: int = 0,
+) -> tuple[int, list[trial_models.ClinicalTrial]]:
+    """Search clinical trials using NCT prefix or SQLite FTS5 matching."""
+    stmt = select(trial_models.ClinicalTrial)
+
+    if q and q.strip():
+        cleaned = q.strip()
+        if cleaned.upper().startswith("NCT"):
+            stmt = stmt.where(trial_models.ClinicalTrial.nct_id.ilike(f"{cleaned.upper()}%"))
+        else:
+            dialect_name = session.bind.dialect.name if session.bind is not None else ""
+            fts_query = _build_fts_query(cleaned)
+            if dialect_name == "sqlite" and fts_query:
+                matched_ids = list(
+                    (
+                        await session.execute(
+                            text(
+                                "SELECT rowid FROM clinical_trial_fts "
+                                "WHERE clinical_trial_fts MATCH :q LIMIT 500"
+                            ),
+                            {"q": fts_query},
+                        )
+                    ).scalars()
+                )
+                if matched_ids:
+                    stmt = stmt.where(trial_models.ClinicalTrial.id.in_(matched_ids))
+                else:
+                    return 0, []
+            else:
+                pattern = f"%{cleaned}%"
+                stmt = stmt.where(
+                    trial_models.ClinicalTrial.brief_title.ilike(pattern)
+                    | trial_models.ClinicalTrial.lead_sponsor_name.ilike(pattern)
+                )
+
+    if phase:
+        stmt = stmt.where(trial_models.ClinicalTrial.phase == phase)
+    if overall_status:
+        stmt = stmt.where(trial_models.ClinicalTrial.overall_status == overall_status)
+    if has_results is not None:
+        stmt = stmt.where(trial_models.ClinicalTrial.has_results.is_(has_results))
+
+    total = await _count_subquery(session, stmt)
+    items = list(
+        (
+            await session.execute(
+                stmt.order_by(
+                    desc(trial_models.ClinicalTrial.last_update_posted_date),
+                    desc(trial_models.ClinicalTrial.id),
+                )
+                .limit(limit)
+                .offset(offset)
+            )
+        ).scalars()
+    )
+    return total, items
+
+
+async def list_radar_events_portal(
+    session: AsyncSession,
+    *,
+    event_type: str | None = None,
+    severity: str | None = None,
+    evidence_tier: str | None = None,
+    risk_only: bool = False,
+    q: str | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    limit: int = 30,
+    offset: int = 0,
+) -> tuple[int, list[intelligence_models.RdEvent]]:
+    """Filter R&D breakthrough and risk radar events."""
+    stmt = select(intelligence_models.RdEvent)
+    if risk_only:
+        stmt = stmt.where(
+            intelligence_models.RdEvent.event_type.in_(
+                [EventType.TRIAL_TERMINATED, EventType.SAFETY_HOLD]
+            )
+        )
+    elif event_type:
+        stmt = stmt.where(intelligence_models.RdEvent.event_type == event_type)
+
+    if severity:
+        stmt = stmt.where(intelligence_models.RdEvent.severity == severity)
+    if evidence_tier:
+        stmt = stmt.where(intelligence_models.RdEvent.evidence_tier == evidence_tier)
+    if q and q.strip():
+        pattern = f"%{q.strip()}%"
+        stmt = stmt.where(
+            intelligence_models.RdEvent.title.ilike(pattern)
+            | intelligence_models.RdEvent.zh_title.ilike(pattern)
+            | intelligence_models.RdEvent.zh_summary.ilike(pattern)
+        )
+    if date_from is not None:
+        stmt = stmt.where(intelligence_models.RdEvent.event_date >= date_from)
+    if date_to is not None:
+        stmt = stmt.where(intelligence_models.RdEvent.event_date <= date_to)
+
+    total = await _count_subquery(session, stmt)
+    items = list(
+        (
+            await session.execute(
+                stmt.order_by(
+                    desc(intelligence_models.RdEvent.event_date),
+                    desc(intelligence_models.RdEvent.id),
+                )
+                .limit(limit)
+                .offset(offset)
+            )
+        ).scalars()
+    )
+    return total, items
+
+
+async def list_evidence_portal(
+    session: AsyncSession,
+    *,
+    q: str | None = None,
+    doc_type: str | None = None,
+    is_preprint: bool | None = None,
+    limit: int = 30,
+    offset: int = 0,
+) -> tuple[int, list[intelligence_models.EvidenceDoc]]:
+    """Search literature & evidence documents via FTS5."""
+    stmt = select(intelligence_models.EvidenceDoc)
+    if q and q.strip():
+        dialect_name = session.bind.dialect.name if session.bind is not None else ""
+        fts_query = _build_fts_query(q)
+        if dialect_name == "sqlite" and fts_query:
+            matched_ids = list(
+                (
+                    await session.execute(
+                        text(
+                            "SELECT rowid FROM evidence_doc_fts "
+                            "WHERE evidence_doc_fts MATCH :q LIMIT 500"
+                        ),
+                        {"q": fts_query},
+                    )
+                ).scalars()
+            )
+            if matched_ids:
+                stmt = stmt.where(intelligence_models.EvidenceDoc.id.in_(matched_ids))
+            else:
+                return 0, []
+        else:
+            pattern = f"%{q.strip()}%"
+            stmt = stmt.where(intelligence_models.EvidenceDoc.title.ilike(pattern))
+
+    if doc_type:
+        stmt = stmt.where(intelligence_models.EvidenceDoc.doc_type == doc_type)
+    if is_preprint is not None:
+        stmt = stmt.where(intelligence_models.EvidenceDoc.is_preprint.is_(is_preprint))
+
+    total = await _count_subquery(session, stmt)
+    items = list(
+        (
+            await session.execute(
+                stmt.order_by(
+                    desc(intelligence_models.EvidenceDoc.published_at),
+                    desc(intelligence_models.EvidenceDoc.id),
+                )
+                .limit(limit)
+                .offset(offset)
+            )
+        ).scalars()
+    )
+    return total, items
+
+
+async def list_clinical_results_portal(
+    session: AsyncSession,
+    *,
+    limit: int = 20,
+) -> list[tuple[trial_models.ClinicalResult, str]]:
+    """Fetch recent structured clinical endpoint records alongside their NCT ID."""
+    rows = (
+        await session.execute(
+            select(trial_models.ClinicalResult, trial_models.ClinicalTrial.nct_id)
+            .join(
+                trial_models.ClinicalTrial,
+                trial_models.ClinicalTrial.id == trial_models.ClinicalResult.clinical_trial_id,
+            )
+            .order_by(desc(trial_models.ClinicalResult.id))
+            .limit(limit)
+        )
+    ).all()
+    return [(res, nct_id) for res, nct_id in rows]
+
+
+async def get_admin_overview(session: AsyncSession) -> dict[str, Any]:
+    """Load data sources, recent sync runs, and pending drug reviews for /admin."""
+    sources = list(
+        (
+            await session.execute(
+                select(ingestion_models.DataSource).order_by(
+                    desc(ingestion_models.DataSource.is_enabled),
+                    ingestion_models.DataSource.tier,
+                    ingestion_models.DataSource.id,
+                )
+            )
+        ).scalars()
+    )
+    runs = (
+        await session.execute(
+            select(ingestion_models.SyncRun, ingestion_models.DataSource.name)
+            .join(
+                ingestion_models.DataSource,
+                ingestion_models.DataSource.id == ingestion_models.SyncRun.data_source_id,
+            )
+            .order_by(desc(ingestion_models.SyncRun.id))
+            .limit(20)
+        )
+    ).all()
+    pending_drugs = list(
+        (
+            await session.execute(
+                select(drug_models.Drug)
+                .where(drug_models.Drug.review_status == ReviewStatus.PENDING)
+                .order_by(drug_models.Drug.id)
+                .limit(50)
+            )
+        ).scalars()
+    )
+    return {
+        "sources": sources,
+        "runs": [{"run": run, "source_name": name} for run, name in runs],
+        "pending_drugs": pending_drugs,
+    }
+
+
+async def update_drug_review_status(
+    session: AsyncSession,
+    drug_id: int,
+    new_status: ReviewStatus,
+) -> drug_models.Drug:
+    """Update a drug's review_status (VERIFIED or REJECTED) and clear cache."""
+    drug = await session.get(drug_models.Drug, drug_id)
+    if drug is None:
+        raise DrugNotFoundException(drug_id)
+    drug.review_status = new_status
+    await session.commit()
+    invalidate_dashboard_cache()
+    return drug

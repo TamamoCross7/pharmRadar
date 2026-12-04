@@ -1,0 +1,640 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PharmRadar 工作台 — 靶点与适应症竞争热力图</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-teal': '#0F766E',
+        'on-deep-teal': '#FFFFFF',
+        'lab-canvas': '#F8FAFC',
+        'panel-white': '#FFFFFF',
+        'slate-ink': '#0F172A',
+        'slate-muted': '#475569',
+        'hairline-border': '#E2E8F0',
+        'primary-99': '#F2FFFC',
+        'primary-95': '#B2FFF5',
+        'primary-90': '#9CF2E8',
+        'primary-40': '#006A63',
+        'primary-30': '#00504A',
+        'primary-20': '#003733',
+        'info-95': '#EFEFFF',
+        'info-90': '#DCE1FF',
+        'info-30': '#0039B5',
+        'warning-95': '#FFEDE5',
+        'warning-90': '#FFDBCE',
+        'warning-30': '#763300',
+        'error-95': '#FFEDEC',
+        'error-90': '#FFDADB',
+        'error-30': '#920029',
+        'neutral-95': '#F1F5F9',
+        'neutral-90': '#E2E8F0',
+        'neutral-40': '#475569',
+        'neutral-30': '#334155',
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F0FDFA',
+        'light-on-primary-container': '#115E59',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#0F172A',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md': ['38px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</head>
+<body class="bg-lab-canvas text-slate-ink font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Sidebar (Shell Parity) -->
+    <aside class="hidden lg:flex w-48 shrink-0 min-h-[1024px] flex-col justify-between bg-panel-white border-r border-hairline-border" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-14 px-gutter-md border-b border-hairline-border flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-7 h-7 rounded bg-deep-teal text-on-deep-teal flex items-center justify-center shrink-0">
+              <i data-lucide="radar" class="w-4 h-4" stroke-width="1.5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-slate-ink leading-none">PharmRadar</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">Oncology MVP</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs" aria-label="Workbench Modules">
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md">全球态势概览</span>
+          </a>
+          <a href="#radar" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <i data-lucide="bell-ring" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">突破与失败雷达</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-error-95 text-error-30 border border-error-90 tabular-nums">12</span>
+          </a>
+          <a href="#drugs" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-state-change">
+            <i data-lucide="database" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md">抗癌药管线库</span>
+          </a>
+          <a href="#targets" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container border border-primary-90">
+            <i data-lucide="share-2" class="w-4 h-4 shrink-0 text-deep-teal" stroke-width="1.5"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md">靶点竞争格局</span>
+          </a>
+          <a href="#trials" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-state-change">
+            <i data-lucide="git-compare" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md">临床试验 Diff</span>
+          </a>
+          <a href="#evidence" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-state-change">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md">医学证据与终点</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-hairline-border flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-gutter-xs text-slate-ink">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sync active" class="inline-block w-2 h-2 rounded-full bg-deep-teal"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">增量同步正常</span>
+          </span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted tabular-nums">v2.4</span>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-slate-muted">CT.gov · openFDA · PubMed</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Command Bar -->
+      <header class="h-14 bg-panel-white border-b border-hairline-border px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-slate-ink">靶点与癌种竞争格局热力图</h1>
+          <span data-design-text-token="mono-sm" class="hidden sm:inline-flex font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-lab-canvas border border-hairline-border text-slate-muted">Target × OncoTree Indication</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- Legend Scale -->
+          <div class="hidden xl:flex items-center gap-gutter-xs mr-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">管线密度:</span>
+            <span class="px-1.5 py-0.5 rounded bg-lab-canvas border border-hairline-border font-mono text-mono-sm text-slate-muted tabular-nums">0-4</span>
+            <span class="px-1.5 py-0.5 rounded bg-light-primary-container border border-primary-90 font-mono text-mono-sm text-light-on-primary-container tabular-nums">5-15</span>
+            <span class="px-1.5 py-0.5 rounded bg-primary-90 border border-primary-90 font-mono text-mono-sm text-primary-20 tabular-nums">16-30</span>
+            <span class="px-1.5 py-0.5 rounded bg-deep-teal font-mono text-mono-sm text-on-deep-teal tabular-nums">31+</span>
+          </div>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-panel-white text-slate-ink px-gutter-md py-1.5 rounded border border-hairline-border hover:bg-neutral-95 transition-colors duration-state-change">
+            <i data-lucide="download" class="w-4 h-4 text-slate-muted" stroke-width="1.5"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md">导出矩阵</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Faceted Modality Filter Bar -->
+      <div class="bg-panel-white border-b border-hairline-border px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="药物模态筛选">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted mr-gutter-xs">药物模态:</span>
+          <button type="button" data-modality="ALL" class="mod-filter px-gutter-sm py-1 rounded-full bg-deep-teal text-on-deep-teal border border-deep-teal font-label text-label-sm">全部模态</button>
+          <button type="button" data-modality="ADC" class="mod-filter px-gutter-sm py-1 rounded-full bg-lab-canvas text-slate-muted border border-hairline-border hover:border-deep-teal font-label text-label-sm">ADC</button>
+          <button type="button" data-modality="Bispecific" class="mod-filter px-gutter-sm py-1 rounded-full bg-lab-canvas text-slate-muted border border-hairline-border hover:border-deep-teal font-label text-label-sm">双抗 / 多抗</button>
+          <button type="button" data-modality="SmallMolecule" class="mod-filter px-gutter-sm py-1 rounded-full bg-lab-canvas text-slate-muted border border-hairline-border hover:border-deep-teal font-label text-label-sm">小分子靶向</button>
+          <button type="button" data-modality="CellTherapy" class="mod-filter px-gutter-sm py-1 rounded-full bg-lab-canvas text-slate-muted border border-hairline-border hover:border-deep-teal font-label text-label-sm">CAR-T / 细胞</button>
+        </div>
+
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">点击热力图单元格透视该赛道在研管线</span>
+      </div>
+
+      <!-- Split Workspace: Heatmap Matrix Left + Target-Indication Drilldown Right -->
+      <div class="flex-1 flex min-h-0">
+
+        <!-- Heatmap Matrix Container -->
+        <main class="flex-1 min-w-0 p-gutter-lg flex flex-col gap-gutter-md overflow-x-auto">
+          <section class="bg-panel-white border border-hairline-border rounded-lg overflow-hidden">
+            <div class="px-gutter-md py-gutter-sm border-b border-hairline-border bg-light-surface-variant flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink">全球核心肿瘤靶点 × 癌种适应症管线分布矩阵</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted tabular-nums">7 靶点 × 6 癌种</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-lab-canvas border-b border-hairline-border">
+                  <tr>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm text-slate-muted">
+                      <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">靶点 / UniProt</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm text-slate-muted text-center">
+                      <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">NSCLC</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm text-slate-muted text-center">
+                      <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">乳腺癌</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm text-slate-muted text-center">
+                      <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">胃癌/食管</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm text-slate-muted text-center">
+                      <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">结直肠癌</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm text-slate-muted text-center">
+                      <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">胰腺癌</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm text-slate-muted text-center">
+                      <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">尿路上皮</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline-border">
+                  <!-- Row 1: ERBB2 (HER2) -->
+                  <tr>
+                    <td class="px-gutter-sm py-gutter-sm bg-panel-white border-r border-hairline-border">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink whitespace-nowrap">ERBB2 (HER2)</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted whitespace-nowrap">P04626</span>
+                      </div>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="her2-nsclc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-deep-teal text-on-deep-teal border-2 border-slate-ink flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">41</span>
+                        <span class="font-label text-label-sm">Approved</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="her2-bc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-deep-teal text-on-deep-teal border border-deep-teal flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">68</span>
+                        <span class="font-label text-label-sm">Approved</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="her2-gc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-primary-90 text-primary-20 border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">29</span>
+                        <span class="font-label text-label-sm">Approved</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="her2-crc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">14</span>
+                        <span class="font-label text-label-sm">Phase III</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="her2-pdac" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">3</span>
+                        <span class="font-label text-label-sm">Phase I</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="her2-uc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-primary-90 text-primary-20 border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">18</span>
+                        <span class="font-label text-label-sm">Phase III</span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Row 2: TROP2 -->
+                  <tr>
+                    <td class="px-gutter-sm py-gutter-sm bg-panel-white border-r border-hairline-border">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink whitespace-nowrap">TROP2</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted whitespace-nowrap">P09758</span>
+                      </div>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="trop2-nsclc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-primary-90 text-primary-20 border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">26</span>
+                        <span class="font-label text-label-sm">Phase III</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="trop2-bc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-deep-teal text-on-deep-teal border border-deep-teal flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">34</span>
+                        <span class="font-label text-label-sm">Approved</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="trop2-gc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">9</span>
+                        <span class="font-label text-label-sm">Phase II</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="trop2-crc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">6</span>
+                        <span class="font-label text-label-sm">Phase II</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="trop2-pdac" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">4</span>
+                        <span class="font-label text-label-sm">Phase I/II</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="trop2-uc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">12</span>
+                        <span class="font-label text-label-sm">Approved</span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Row 3: CLDN18.2 -->
+                  <tr>
+                    <td class="px-gutter-sm py-gutter-sm bg-panel-white border-r border-hairline-border">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink whitespace-nowrap">CLDN18.2</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted whitespace-nowrap">P56856</span>
+                      </div>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="cldn-nsclc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">2</span>
+                        <span class="font-label text-label-sm">Preclin</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="cldn-bc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">1</span>
+                        <span class="font-label text-label-sm">Preclin</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="cldn-gc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-deep-teal text-on-deep-teal border border-deep-teal flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">47</span>
+                        <span class="font-label text-label-sm">Approved</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="cldn-crc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">4</span>
+                        <span class="font-label text-label-sm">Phase I</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="cldn-pdac" class="heat-cell w-full py-2 px-gutter-xs rounded bg-primary-90 text-primary-20 border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">19</span>
+                        <span class="font-label text-label-sm">Phase II</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="cldn-uc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">0</span>
+                        <span class="font-label text-label-sm">—</span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Row 4: KRAS G12C -->
+                  <tr>
+                    <td class="px-gutter-sm py-gutter-sm bg-panel-white border-r border-hairline-border">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink whitespace-nowrap">KRAS G12C</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted whitespace-nowrap">P01116</span>
+                      </div>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="kras-nsclc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-deep-teal text-on-deep-teal border border-deep-teal flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">38</span>
+                        <span class="font-label text-label-sm">Approved</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="kras-bc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">2</span>
+                        <span class="font-label text-label-sm">Phase I</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="kras-gc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">3</span>
+                        <span class="font-label text-label-sm">Phase I</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="kras-crc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-primary-90 text-primary-20 border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">24</span>
+                        <span class="font-label text-label-sm">Approved</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="kras-pdac" class="heat-cell w-full py-2 px-gutter-xs rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">11</span>
+                        <span class="font-label text-label-sm">Phase II</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="kras-uc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">1</span>
+                        <span class="font-label text-label-sm">Phase I</span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Row 5: PD-1 / VEGF -->
+                  <tr>
+                    <td class="px-gutter-sm py-gutter-sm bg-panel-white border-r border-hairline-border">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink whitespace-nowrap">PD-1 / VEGF</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted whitespace-nowrap">Bispecific</span>
+                      </div>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="pd1vegf-nsclc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-primary-90 text-primary-20 border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">22</span>
+                        <span class="font-label text-label-sm">Approved</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="pd1vegf-bc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">11</span>
+                        <span class="font-label text-label-sm">Phase III</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="pd1vegf-gc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">8</span>
+                        <span class="font-label text-label-sm">Phase II</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="pd1vegf-crc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-light-primary-container text-light-on-primary-container border border-primary-90 flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">7</span>
+                        <span class="font-label text-label-sm">Phase II</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="pd1vegf-pdac" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">4</span>
+                        <span class="font-label text-label-sm">Phase II</span>
+                      </button>
+                    </td>
+                    <td class="p-1">
+                      <button type="button" data-cell="pd1vegf-uc" class="heat-cell w-full py-2 px-gutter-xs rounded bg-lab-canvas text-slate-muted border border-hairline-border flex flex-col items-center cursor-pointer">
+                        <span class="font-mono text-mono-md tabular-nums">3</span>
+                        <span class="font-label text-label-sm">Phase I/II</span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Blue-Ocean / Differentiation Insights Strip -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <div class="bg-panel-white border border-hairline-border rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-deep-teal">差异化蓝海机会信号</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-teal">CLDN18.2 × 胰腺癌</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-muted">
+                胃癌赛道已聚集 47 条管线（红海），而胰腺癌仅 19 条且尚无 III 期获批药物，ADC 与 CAR-T 早期数据读出活跃。
+              </p>
+            </div>
+            <div class="bg-panel-white border border-hairline-border rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-warning-30">高拥挤度红海预警</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warning-30">HER2 × 乳腺癌 (68)</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-muted">
+                已有 DS-8201 等多款重磅药物获批，后续立项需聚焦低 ILD 毒性载荷或脑转移穿透差异化。
+              </p>
+            </div>
+          </section>
+        </main>
+
+        <!-- Right-side Target × Indication Drilldown Panel -->
+        <aside class="w-80 shrink-0 bg-panel-white border-l border-hairline-border flex flex-col justify-between" aria-label="赛道透视面板">
+          <div class="p-gutter-md flex flex-col gap-gutter-lg">
+            <header class="border-b border-hairline-border pb-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-teal">已选赛道交叉透视</span>
+              <h2 id="drill-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-slate-ink">ERBB2 (HER2) × NSCLC</h2>
+              <p id="drill-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-slate-muted text-balance">共 41 条全球在研及上市管线 · 含 ADC 与高选择性 TKI</p>
+            </header>
+
+            <!-- Phase Distribution -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink">临床阶段梯队分布</span>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="p-gutter-sm rounded bg-lab-canvas border border-hairline-border flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">Approved</span>
+                  <span id="drill-app" data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-teal tabular-nums">2</span>
+                </div>
+                <div class="p-gutter-sm rounded bg-lab-canvas border border-hairline-border flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">Phase III</span>
+                  <span id="drill-p3" data-design-text-token="mono-md" class="font-mono text-mono-md text-slate-ink tabular-nums">6</span>
+                </div>
+                <div class="p-gutter-sm rounded bg-lab-canvas border border-hairline-border flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">Phase II</span>
+                  <span id="drill-p2" data-design-text-token="mono-md" class="font-mono text-mono-md text-slate-ink tabular-nums">14</span>
+                </div>
+                <div class="p-gutter-sm rounded bg-lab-canvas border border-hairline-border flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-slate-muted">Phase I</span>
+                  <span id="drill-p1" data-design-text-token="mono-md" class="font-mono text-mono-md text-slate-ink tabular-nums">19</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Competing Assets -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink">代表性竞品资产</span>
+              <ul id="drill-assets" class="flex flex-col gap-gutter-sm">
+                <li class="p-gutter-sm rounded bg-lab-canvas border border-hairline-border flex items-center justify-between gap-gutter-sm">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink">DS-8201 (T-DXd)</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted">NCT04644237 · 第一三共</span>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-deep-teal text-on-deep-teal font-label text-label-sm whitespace-nowrap">Approved</span>
+                </li>
+                <li class="p-gutter-sm rounded bg-lab-canvas border border-hairline-border flex items-center justify-between gap-gutter-sm">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink">SHR-A1811</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted">NCT04818333 · 恒瑞医药</span>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-primary-99 text-primary-30 border border-primary-90 font-label text-label-sm whitespace-nowrap">Phase III</span>
+                </li>
+                <li class="p-gutter-sm rounded bg-lab-canvas border border-hairline-border flex items-center justify-between gap-gutter-sm">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-slate-ink">Zongertinib (BI 1810631)</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-muted">NCT06151574 · 勃林格殷格翰</span>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-primary-99 text-primary-30 border border-primary-90 font-label text-label-sm whitespace-nowrap">Phase III</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="p-gutter-md border-t border-hairline-border bg-lab-canvas">
+            <button data-component-id="button-primary-drill" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-deep-teal text-on-deep-teal px-gutter-md py-gutter-sm rounded border border-deep-teal hover:bg-primary-40 transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">在管线库中筛选该赛道</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="1.5"></i>
+            </button>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Heatmap Cell Drilldown Script -->
+  <script>
+    (function () {
+      const cellDetails = {
+        'her2-nsclc': { title: 'ERBB2 (HER2) × NSCLC', sub: '共 41 条全球在研及上市管线 · 含 ADC 与高选择性 TKI', app: '2', p3: '6', p2: '14', p1: '19' },
+        'her2-bc': { title: 'ERBB2 (HER2) × 乳腺癌', sub: '共 68 条全球在研及上市管线 · HER2+ 与 HER2-low 全覆盖', app: '6', p3: '11', p2: '24', p1: '27' },
+        'cldn-pdac': { title: 'CLDN18.2 × 胰腺癌 (PDAC)', sub: '共 19 条在研管线 · 高潜力差异化蓝海赛道', app: '0', p3: '1', p2: '8', p1: '10' },
+        'trop2-nsclc': { title: 'TROP2 × NSCLC', sub: '共 26 条全球在研管线 · Dato-DXd 与 SKB264 领跑', app: '0', p3: '5', p2: '9', p1: '12' },
+        'kras-crc': { title: 'KRAS G12C × 结直肠癌 (CRC)', sub: '共 24 条在研管线 · 联合 EGFR 单抗成主流方案', app: '2', p3: '4', p2: '10', p1: '8' }
+      };
+
+      const cells = document.querySelectorAll('.heat-cell');
+      cells.forEach((cell) => {
+        cell.addEventListener('click', () => {
+          cells.forEach((c) => c.classList.remove('border-2', 'border-slate-ink'));
+          cell.classList.add('border-2', 'border-slate-ink');
+
+          const key = cell.getAttribute('data-cell');
+          const d = cellDetails[key];
+          if (d) {
+            document.getElementById('drill-title').textContent = d.title;
+            document.getElementById('drill-subtitle').textContent = d.sub;
+            document.getElementById('drill-app').textContent = d.app;
+            document.getElementById('drill-p3').textContent = d.p3;
+            document.getElementById('drill-p2').textContent = d.p2;
+            document.getElementById('drill-p1').textContent = d.p1;
+          }
+        });
+      });
+
+      const modBtns = document.querySelectorAll('.mod-filter');
+      modBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-deep-teal', active);
+            b.classList.toggle('text-on-deep-teal', active);
+            b.classList.toggle('border-deep-teal', active);
+            b.classList.toggle('bg-lab-canvas', !active);
+            b.classList.toggle('text-slate-muted', !active);
+            b.classList.toggle('border-hairline-border', !active);
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

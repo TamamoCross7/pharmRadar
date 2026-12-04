@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PharmRadar 工作台 — 采集监控与人工复核台</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'deep-teal': '#0F766E',
+            'on-deep-teal': '#FFFFFF',
+            'lab-canvas': '#F8FAFC',
+            'panel-white': '#FFFFFF',
+            'slate-ink': '#0F172A',
+            'slate-muted': '#475569',
+            'hairline-border': '#E2E8F0',
+            'primary-99': '#F2FFFC',
+            'primary-95': '#B2FFF5',
+            'primary-90': '#9CF2E8',
+            'primary-40': '#006A63',
+            'primary-30': '#00504A',
+            'primary-20': '#003733',
+            'info-95': '#EFEFFF',
+            'info-90': '#DCE1FF',
+            'info-30': '#0039B5',
+            'warning-95': '#FFEDE5',
+            'warning-90': '#FFDBCE',
+            'warning-30': '#763300',
+            'error-95': '#FFEDEC',
+            'error-90': '#FFDADB',
+            'error-30': '#920029',
+            'neutral-95': '#F1F5F9',
+            'light-primary-container': '#F0FDFA',
+            'light-on-primary-container': '#115E59',
+            'light-surface-variant': '#F1F5F9',
+          },
+          fontFamily: {
+            body: ['"Inter"', '"Noto Sans SC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-lab-canvas text-slate-ink font-body text-[14px] leading-[22px] antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+  <div class="min-h-screen flex">
+
+    <!-- Mobile Navigation Drawer Backdrop -->
+    <div id="mobile-nav-backdrop" class="hidden fixed inset-0 z-40 bg-slate-ink/30 lg:hidden" aria-hidden="true"></div>
+
+    <!-- Mobile Navigation Drawer -->
+    <aside id="mobile-nav-drawer" class="hidden fixed inset-y-0 left-0 z-50 w-64 bg-panel-white border-r border-hairline-border flex-col justify-between lg:hidden" aria-label="移动端导航菜单">
+      <div class="flex flex-col">
+        <div class="h-14 px-4 border-b border-hairline-border flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded bg-deep-teal text-on-deep-teal flex items-center justify-center shrink-0">
+              <i data-lucide="radar" class="w-4 h-4" stroke-width="1.5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-none font-semibold text-slate-ink">PharmRadar</span>
+              <span class="text-[12px] leading-[16px] text-slate-muted">抗癌药情报工作台</span>
+            </div>
+          </div>
+          <button id="mobile-nav-close" type="button" aria-label="关闭导航菜单" class="w-8 h-8 rounded border border-hairline-border flex items-center justify-center text-slate-muted hover:text-slate-ink transition-colors duration-150 ease-out">
+            <i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+        <nav class="p-2 flex flex-col gap-1" aria-label="工作台模块">
+          <a href="../_2/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>全球态势概览</span>
+          </a>
+          <a href="../_3/code.html" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <span class="flex items-center gap-2">
+              <i data-lucide="bell-ring" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span>突破与失败雷达</span>
+            </span>
+            <span class="font-mono text-[12px] px-1.5 py-0.5 rounded bg-error-95 text-error-30 border border-error-90 tabular-nums">12</span>
+          </a>
+          <a href="../saas_dashboard/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="database" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>抗癌药管线库</span>
+          </a>
+          <a href="../_1/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="share-2" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>靶点竞争格局</span>
+          </a>
+          <a href="../trials_registry/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="git-compare" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>临床试验追踪</span>
+          </a>
+          <a href="../ai/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>医学证据与终点</span>
+          </a>
+          <a href="../approvals_reports/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>监管获批与周报</span>
+          </a>
+          <a href="../admin_console/code.html" aria-current="page" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium bg-light-primary-container text-light-on-primary-container border border-primary-90">
+            <span class="flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0 text-deep-teal" stroke-width="1.5"></i>
+              <span>采集与复核台</span>
+            </span>
+            <span class="pending-badge font-mono text-[12px] px-1.5 py-0.5 rounded bg-warning-95 text-warning-30 border border-warning-90 tabular-nums">5</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Desktop Left Navigation Sidebar -->
+    <aside class="hidden lg:flex w-52 shrink-0 min-h-screen flex-col justify-between bg-panel-white border-r border-hairline-border">
+      <div class="flex flex-col">
+        <div class="h-14 px-4 border-b border-hairline-border flex items-center justify-between">
+          <a href="../_2/code.html" class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded bg-deep-teal text-on-deep-teal flex items-center justify-center shrink-0">
+              <i data-lucide="radar" class="w-4 h-4" stroke-width="1.5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-none font-semibold text-slate-ink">PharmRadar</span>
+              <span class="text-[12px] leading-[16px] text-slate-muted">抗癌药情报工作台</span>
+            </div>
+          </a>
+        </div>
+
+        <nav class="p-2 flex flex-col gap-1" aria-label="工作台模块">
+          <a href="../_2/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>全球态势概览</span>
+          </a>
+          <a href="../_3/code.html" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <span class="flex items-center gap-2">
+              <i data-lucide="bell-ring" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span>突破与失败雷达</span>
+            </span>
+            <span class="font-mono text-[12px] px-1.5 py-0.5 rounded bg-error-95 text-error-30 border border-error-90 tabular-nums">12</span>
+          </a>
+          <a href="../saas_dashboard/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="database" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>抗癌药管线库</span>
+          </a>
+          <a href="../_1/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="share-2" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>靶点竞争格局</span>
+          </a>
+          <a href="../trials_registry/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="git-compare" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>临床试验追踪</span>
+          </a>
+          <a href="../ai/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>医学证据与终点</span>
+          </a>
+          <a href="../approvals_reports/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>监管获批与周报</span>
+          </a>
+          <a href="../admin_console/code.html" aria-current="page" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium bg-light-primary-container text-light-on-primary-container border border-primary-90">
+            <span class="flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0 text-deep-teal" stroke-width="1.5"></i>
+              <span>采集与复核台</span>
+            </span>
+            <span class="pending-badge font-mono text-[12px] px-1.5 py-0.5 rounded bg-warning-95 text-warning-30 border border-warning-90 tabular-nums">5</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-hairline-border flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-medium text-slate-ink">多源增量同步正常</span>
+          <span class="font-mono text-[12px] text-slate-muted tabular-nums">v2.4</span>
+        </div>
+        <span class="text-[12px] text-slate-muted">CT.gov · openFDA · PubMed</span>
+      </div>
+    </aside>
+
+    <!-- Main Workbench Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Command Bar -->
+      <header class="h-14 bg-panel-white border-b border-hairline-border px-4 lg:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="mobile-nav-open" type="button" aria-label="打开导航菜单" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded border border-hairline-border text-slate-ink hover:bg-neutral-95 transition-colors duration-150 ease-out shrink-0">
+            <i data-lucide="menu" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+          <h1 class="text-[16px] leading-[24px] font-semibold text-slate-ink truncate">采集监控与人工复核台</h1>
+          <span class="hidden sm:inline-block text-[13px] text-slate-muted truncate">多源采集流水 · 人工投喂与 RSS · 药物别名复核</span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden md:inline-block text-[12px] text-slate-muted tabular-nums">最近巡检：2026-12-04 14:30</span>
+          <button id="refresh-status-btn" type="button" class="inline-flex items-center justify-center gap-1.5 bg-panel-white text-slate-ink px-3 py-1.5 rounded border border-hairline-border text-[13px] font-medium hover:bg-neutral-95 transition-colors duration-150 ease-out">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-slate-muted" stroke-width="1.5"></i>
+            <span>刷新水位线</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Body -->
+      <main class="p-4 lg:p-6 flex flex-col gap-5">
+
+        <!-- Inline Operation Notice Banner -->
+        <div id="admin-notice" class="hidden rounded-lg bg-light-primary-container border border-primary-90 px-4 py-3 flex items-center justify-between gap-3" role="status">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-deep-teal shrink-0" stroke-width="1.5"></i>
+            <span id="admin-notice-text" class="text-[13px] text-light-on-primary-container"></span>
+          </div>
+          <button id="admin-notice-close" type="button" aria-label="关闭提示" class="text-light-on-primary-container hover:text-primary-20 shrink-0">
+            <i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+
+        <!-- 4-Column KPI Strip -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 bg-panel-white border border-hairline-border rounded-lg divide-y lg:divide-y-0 lg:divide-x divide-hairline-border" aria-label="运行指标摘要">
+          <div class="p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-slate-muted">待人工复核代号</span>
+            <span id="kpi-pending-count" class="text-[20px] leading-[28px] font-semibold text-warning-30 tabular-nums">5</span>
+          </div>
+          <div class="p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-slate-muted">近 24 小时同步任务</span>
+            <span class="text-[20px] leading-[28px] font-semibold text-slate-ink tabular-nums">14</span>
+          </div>
+          <div class="p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-slate-muted">已启用精选信源</span>
+            <span class="text-[20px] leading-[28px] font-semibold text-deep-teal tabular-nums">19 / 25</span>
+          </div>
+          <div class="p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-slate-muted">本周人工投喂入库</span>
+            <span id="kpi-manual-count" class="text-[20px] leading-[28px] font-semibold text-slate-ink tabular-nums">28</span>
+          </div>
+        </section>
+
+        <!-- Segmented Tab Control -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex items-center rounded-md border border-hairline-border bg-panel-white p-1 gap-1" role="tablist" aria-label="后台管理功能切换">
+            <button type="button" role="tab" aria-selected="true" data-tab="queue" class="admin-tab px-3 py-1.5 rounded text-[13px] font-medium bg-deep-teal text-on-deep-teal transition-colors duration-150 ease-out">
+              待复核药物队列 (<span class="pending-badge tabular-nums">5</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab="import" class="admin-tab px-3 py-1.5 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink transition-colors duration-150 ease-out">
+              人工投喂与 RSS 接入
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab="sources" class="admin-tab px-3 py-1.5 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink transition-colors duration-150 ease-out">
+              同步流水与信源注册表
+            </button>
+          </div>
+          <span class="text-[12px] text-slate-muted">未命中标准药物库的研发代号将进入复核队列，确认后合并至主档</span>
+        </div>
+
+        <!-- TAB 1: Pending Drug Reviews -->
+        <section id="panel-queue" class="admin-panel bg-panel-white border border-hairline-border rounded-lg overflow-hidden">
+          <div class="px-4 py-3 border-b border-hairline-border bg-light-surface-variant flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-[16px] leading-[24px] font-semibold text-slate-ink">待人工复核药物与研发代号队列</h2>
+            <span id="queue-summary" class="text-[13px] text-slate-muted tabular-nums">当前待处理 5 项</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-lab-canvas border-b border-hairline-border">
+                <tr>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">编号</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">名称 / 研发代号</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">推断模态</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">最高阶段</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">来源试验</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">状态</th>
+                  <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">审核操作</th>
+                </tr>
+              </thead>
+              <tbody id="pending-tbody" class="divide-y divide-hairline-border">
+                <tr data-drug-row="1042" class="hover:bg-lab-canvas transition-colors duration-150 ease-out">
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-muted tabular-nums">#1042</td>
+                  <td class="px-4 py-3">
+                    <a href="../drug_profile/code.html" class="text-[14px] font-medium text-deep-teal hover:underline whitespace-nowrap">SHR-A1921</a>
+                  </td>
+                  <td class="px-4 py-3 text-[13px] text-slate-ink whitespace-nowrap">ADC (TROP2)</td>
+                  <td class="px-4 py-3 text-[13px] text-slate-ink whitespace-nowrap">Phase III</td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">NCT06128419</td>
+                  <td class="px-4 py-3 status-cell whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-95 text-warning-30 border border-warning-90 text-[12px] font-medium">待复核</span>
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" data-action="verify" data-id="1042" data-name="SHR-A1921" class="review-btn px-2.5 py-1 rounded bg-deep-teal text-on-deep-teal text-[12px] font-medium hover:bg-primary-40 transition-colors duration-150 ease-out">确认有效</button>
+                      <button type="button" data-action="reject" data-id="1042" data-name="SHR-A1921" class="review-btn px-2.5 py-1 rounded bg-panel-white text-error-30 border border-error-90 text-[12px] font-medium hover:bg-error-95 transition-colors duration-150 ease-out">标记剔除</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-drug-row="1043" class="hover:bg-lab-canvas transition-colors duration-150 ease-out">
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-muted tabular-nums">#1043</td>
+                  <td class="px-4 py-3">
+                    <a href="../drug_profile/code.html" class="text-[14px] font-medium text-deep-teal hover:underline whitespace-nowrap">YL201</a>
+                  </td>
+                  <td class="px-4 py-3 text-[13px] text-slate-ink whitespace-nowrap">ADC (B7-H3)</td>
+                  <td class="px-4 py-3 text-[13px] text-slate-ink whitespace-nowrap">Phase II</td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">NCT05437913</td>
+                  <td class="px-4 py-3 status-cell whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-95 text-warning-30 border border-warning-90 text-[12px] font-medium">待复核</span>
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" data-action="verify" data-id="1043" data-name="YL201" class="review-btn px-2.5 py-1 rounded bg-deep-teal text-on-deep-teal text-[12px] font-medium hover:bg-primary-40 transition-colors duration-150 ease-out">确认有效</button>
+                      <button type="button" data-action="reject" data-id="1043" data-name="YL201" class="review-btn px-2.5 py-1 rounded bg-panel-white text-error-30 border border-error-90 text-[12px] font-medium hover:bg-error-95 transition-colors duration-150 ease-out">标记剔除</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-drug-row="1044" class="hover:bg-lab-canvas transition-colors duration-150 ease-out">
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-muted tabular-nums">#1044</td>
+                  <td class="px-4 py-3">
+                    <a href="../drug_profile/code.html" class="text-[14px] font-medium text-deep-teal hover:underline whitespace-nowrap">MHB088C</a>
+                  </td>
+                  <td class="px-4 py-3 text-[13px] text-slate-ink whitespace-nowrap">ADC (B7-H3)</td>
+                  <td class="px-4 py-3 text-[13px] text-slate-ink whitespace-nowrap">Phase I/II</td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">NCT05678218</td>
+                  <td class="px-4 py-3 status-cell whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-95 text-warning-30 border border-warning-90 text-[12px] font-medium">待复核</span>
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" data-action="verify" data-id="1044" data-name="MHB088C" class="review-btn px-2.5 py-1 rounded bg-deep-teal text-on-deep-teal text-[12px] font-medium hover:bg-primary-40 transition-colors duration-150 ease-out">确认有效</button>
+                      <button type="button" data-action="reject" data-id="1044" data-name="MHB088C" class="review-btn px-2.5 py-1 rounded bg-panel-white text-error-30 border border-error-90 text-[12px] font-medium hover:bg-error-95 transition-colors duration-150 ease-out">标记剔除</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-drug-row="1045" class="hover:bg-lab-canvas transition-colors duration-150 ease-out">
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-muted tabular-nums">#1045</td>
+                  <td class="px-4 py-3">
+                    <a href="../drug_profile/code.html" class="text-[14px] font-medium text-deep-teal hover:underline whitespace-nowrap">DB-1310</a>
+                  </td>
+                  <td class="px-4 py-3 text-[13px] text-slate-ink whitespace-nowrap">ADC (HER3)</td>
+                  <td class="px-4 py-3 text-[13px] text-slate-ink whitespace-nowrap">Phase I/II</td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">NCT05785741</td>
+                  <td class="px-4 py-3 status-cell whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-95 text-warning-30 border border-warning-90 text-[12px] font-medium">待复核</span>
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" data-action="verify" data-id="1045" data-name="DB-1310" class="review-btn px-2.5 py-1 rounded bg-deep-teal text-on-deep-teal text-[12px] font-medium hover:bg-primary-40 transition-colors duration-150 ease-out">确认有效</button>
+                      <button type="button" data-action="reject" data-id="1045" data-name="DB-1310" class="review-btn px-2.5 py-1 rounded bg-panel-white text-error-30 border border-error-90 text-[12px] font-medium hover:bg-error-95 transition-colors duration-150 ease-out">标记剔除</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-drug-row="1046" class="hover:bg-lab-canvas transition-colors duration-150 ease-out">
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-muted tabular-nums">#1046</td>
+                  <td class="px-4 py-3">
+                    <a href="../drug_profile/code.html" class="text-[14px] font-medium text-deep-teal hover:underline whitespace-nowrap">BL-M07D1</a>
+                  </td>
+                  <td class="px-4 py-3 text-[13px] text-slate-ink whitespace-nowrap">ADC (HER2)</td>
+                  <td class="px-4 py-3 text-[13px] text-slate-ink whitespace-nowrap">Phase II</td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-muted tabular-nums whitespace-nowrap">NCT06031584</td>
+                  <td class="px-4 py-3 status-cell whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-95 text-warning-30 border border-warning-90 text-[12px] font-medium">待复核</span>
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" data-action="verify" data-id="1046" data-name="BL-M07D1" class="review-btn px-2.5 py-1 rounded bg-deep-teal text-on-deep-teal text-[12px] font-medium hover:bg-primary-40 transition-colors duration-150 ease-out">确认有效</button>
+                      <button type="button" data-action="reject" data-id="1046" data-name="BL-M07D1" class="review-btn px-2.5 py-1 rounded bg-panel-white text-error-30 border border-error-90 text-[12px] font-medium hover:bg-error-95 transition-colors duration-150 ease-out">标记剔除</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 2: Manual HITL Import & RSS Ingestion -->
+        <section id="panel-import" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Left Form: Manual Article / WeChat / CDE Import -->
+          <form id="manual-import-form" class="bg-panel-white border border-hairline-border rounded-lg p-5 flex flex-col gap-4">
+            <div class="border-b border-hairline-border pb-3">
+              <h2 class="text-[16px] leading-[24px] font-semibold text-slate-ink">人工投喂快讯 / 公众号 / 审评快照</h2>
+              <p class="text-[13px] text-slate-muted mt-1">粘贴公众号高价值临床读出、CDE 审评公示或会议摘要，系统自动关联库内抗癌药与试验编号。</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="article-title" class="block text-[13px] font-medium text-slate-ink mb-1">文章标题 *</label>
+                <input id="article-title" name="title" type="text" required placeholder="如：康方生物依沃西单抗 III 期 OS 阳性" class="w-full rounded border-hairline-border bg-lab-canvas text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+              </div>
+              <div>
+                <label for="article-source" class="block text-[13px] font-medium text-slate-ink mb-1">来源名称</label>
+                <input id="article-source" name="source_name" type="text" value="医药魔方" class="w-full rounded border-hairline-border bg-lab-canvas text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="article-url" class="block text-[13px] font-medium text-slate-ink mb-1">原文链接（可选，用于去重）</label>
+                <input id="article-url" name="url" type="url" placeholder="https://mp.weixin.qq.com/s/..." class="w-full rounded border-hairline-border bg-lab-canvas text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+              </div>
+              <div>
+                <label for="article-tier" class="block text-[13px] font-medium text-slate-ink mb-1">证据等级</label>
+                <select id="article-tier" name="evidence_tier" class="w-full rounded border-hairline-border bg-lab-canvas text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+                  <option value="L4" selected>L4 媒体快讯</option>
+                  <option value="L3">L3 企业披露</option>
+                  <option value="L2">L2 注册与顶刊</option>
+                  <option value="L1">L1 官方监管</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="article-content" class="block text-[13px] font-medium text-slate-ink mb-1">正文 / 核心数据片段 *</label>
+              <textarea id="article-content" name="content" rows="4" required placeholder="粘贴原文核心段落，系统将自动匹配抗癌药别名与 NCT 编号..." class="w-full rounded border-hairline-border bg-lab-canvas text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2 text-[13px] text-slate-muted cursor-pointer">
+                <input id="article-use-llm" name="use_llm" type="checkbox" checked class="rounded border-hairline-border text-deep-teal focus:ring-deep-teal">
+                <span>调用 LLM 抽取中文要点与 OS / PFS / ORR</span>
+              </label>
+              <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-deep-teal text-on-deep-teal text-[13px] font-medium hover:bg-primary-40 transition-colors duration-150 ease-out">
+                <i data-lucide="upload" class="w-4 h-4" stroke-width="1.5"></i>
+                <span>导入知识图谱</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Right Form: Standard RSS / Atom Feed Ingestion -->
+          <form id="rss-import-form" class="bg-panel-white border border-hairline-border rounded-lg p-5 flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-4">
+              <div class="border-b border-hairline-border pb-3">
+                <h2 class="text-[16px] leading-[24px] font-semibold text-slate-ink">标准 RSS / Atom 订阅拉取</h2>
+                <p class="text-[13px] text-slate-muted mt-1">支持接入 FierceBiotech、药企 Newsroom 或自托管公众号 RSS 流，自动过滤非肿瘤条目并幂等去重。</p>
+              </div>
+
+              <div>
+                <label for="rss-url" class="block text-[13px] font-medium text-slate-ink mb-1">RSS / Atom XML 地址 *</label>
+                <input id="rss-url" name="feed_url" type="url" required placeholder="https://www.fiercebiotech.com/rss/xml" class="w-full rounded border-hairline-border bg-lab-canvas text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="rss-source" class="block text-[13px] font-medium text-slate-ink mb-1">信源名称</label>
+                  <input id="rss-source" name="source_name" type="text" value="行业 RSS 快讯" class="w-full rounded border-hairline-border bg-lab-canvas text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+                </div>
+                <div>
+                  <label for="rss-tier" class="block text-[13px] font-medium text-slate-ink mb-1">证据等级</label>
+                  <select id="rss-tier" name="evidence_tier" class="w-full rounded border-hairline-border bg-lab-canvas text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+                    <option value="L4" selected>L4 媒体快讯</option>
+                    <option value="L3">L3 企业官网披露</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="p-3 rounded bg-lab-canvas border border-hairline-border text-[13px] text-slate-muted">
+                系统已内置肿瘤适应症词典与抗癌药别名库，开启过滤后仅保留命中肿瘤管线或核心靶点的资讯条目。
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-hairline-border">
+              <label class="inline-flex items-center gap-2 text-[13px] text-slate-muted cursor-pointer">
+                <input id="rss-oncology-only" name="oncology_only" type="checkbox" checked class="rounded border-hairline-border text-deep-teal focus:ring-deep-teal">
+                <span>仅导入命中肿瘤关键词或抗癌药的文章</span>
+              </label>
+              <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-slate-ink text-on-deep-teal text-[13px] font-medium hover:bg-slate-muted transition-colors duration-150 ease-out">
+                <i data-lucide="rss" class="w-4 h-4" stroke-width="1.5"></i>
+                <span>立即抓取导入</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- TAB 3: Sync Runs & Data Source Registry -->
+        <section id="panel-sources" class="admin-panel hidden flex flex-col gap-5">
+
+          <!-- Recent Sync Runs -->
+          <div class="bg-panel-white border border-hairline-border rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-hairline-border bg-light-surface-variant flex items-center justify-between">
+              <h2 class="text-[16px] leading-[24px] font-semibold text-slate-ink">近期采集任务流水</h2>
+              <span class="text-[13px] text-slate-muted tabular-nums">最近 6 次执行记录</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-lab-canvas border-b border-hairline-border">
+                  <tr>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">任务号</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">数据源</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">执行状态</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">拉取</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">新增</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">更新</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">生成事件</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">开始时间</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline-border">
+                  <tr class="hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums">#482</td>
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">ClinicalTrials.gov v2 (肿瘤增量)</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container border border-primary-90 text-[12px] font-medium">成功</span></td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">412</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">38</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">194</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] text-deep-teal font-medium tabular-nums">19</td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-04 14:10</td>
+                  </tr>
+                  <tr class="hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums">#481</td>
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">openFDA Drugs@FDA &amp; Orange Book</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container border border-primary-90 text-[12px] font-medium">成功</span></td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">86</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">4</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">12</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] text-deep-teal font-medium tabular-nums">4</td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-04 12:00</td>
+                  </tr>
+                  <tr class="hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums">#480</td>
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">药企官方 IR Newsroom 批量 RSS</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container border border-primary-90 text-[12px] font-medium">成功</span></td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">65</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">11</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">0</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] text-deep-teal font-medium tabular-nums">6</td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-04 09:30</td>
+                  </tr>
+                  <tr class="hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums">#479</td>
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">港交所披露易 18A 肿瘤公告</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-error-95 text-error-30 border border-error-90 text-[12px] font-medium">超时重试</span></td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">0</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">0</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">0</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] text-slate-muted tabular-nums">0</td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-04 08:15</td>
+                  </tr>
+                  <tr class="hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted tabular-nums">#478</td>
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">SEC EDGAR (8-K / 10-K / 20-F)</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container border border-primary-90 text-[12px] font-medium">成功</span></td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">52</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">9</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] tabular-nums">3</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[13px] text-deep-teal font-medium tabular-nums">5</td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-03 22:00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Curated Data Source Registry -->
+          <div class="bg-panel-white border border-hairline-border rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-hairline-border bg-light-surface-variant flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-[16px] leading-[24px] font-semibold text-slate-ink">精选肿瘤信源注册表</h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="source-level-filter" class="text-[13px] text-slate-muted">采集级别</label>
+                <select id="source-level-filter" class="rounded border-hairline-border bg-panel-white py-1 pl-2.5 pr-8 text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+                  <option value="ALL">全部级别</option>
+                  <option value="L1">L1 官方 API</option>
+                  <option value="L2">L2 定期数据包</option>
+                  <option value="L3">L3 公开网页 / RSS</option>
+                  <option value="L4">L4 人工投喂 / 替代</option>
+                </select>
+                <label for="source-status-filter" class="text-[13px] text-slate-muted ml-1">状态</label>
+                <select id="source-status-filter" class="rounded border-hairline-border bg-panel-white py-1 pl-2.5 pr-8 text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+                  <option value="ALL">全部状态</option>
+                  <option value="ENABLED">已启用</option>
+                  <option value="PENDING">待接入</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-lab-canvas border-b border-hairline-border">
+                  <tr>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">信源名称</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">梯队</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">采集级别</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">接入方式</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">状态</th>
+                    <th scope="col" class="px-4 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">最近水位线</th>
+                  </tr>
+                </thead>
+                <tbody id="sources-tbody" class="divide-y divide-hairline-border">
+                  <tr data-level="L1" data-status="ENABLED" class="source-row hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">ClinicalTrials.gov API v2</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">P0 核心底座</td>
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-deep-teal whitespace-nowrap">L1 官方 API</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-muted whitespace-nowrap">REST JSON + 快照对比</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-[13px] font-medium text-deep-teal">已启用</span></td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-04 14:10</td>
+                  </tr>
+                  <tr data-level="L1" data-status="ENABLED" class="source-row hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">openFDA Drugs@FDA</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">P0 核心底座</td>
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-deep-teal whitespace-nowrap">L1 官方 API</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-muted whitespace-nowrap">REST JSON</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-[13px] font-medium text-deep-teal">已启用</span></td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-04 12:00</td>
+                  </tr>
+                  <tr data-level="L2" data-status="ENABLED" class="source-row hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">EMA Medicines Data</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">P0 核心底座</td>
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-slate-ink whitespace-nowrap">L2 定期数据包</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-muted whitespace-nowrap">每日官方 JSON 同步</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-[13px] font-medium text-deep-teal">已启用</span></td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-04 06:00</td>
+                  </tr>
+                  <tr data-level="L1" data-status="ENABLED" class="source-row hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">ChEMBL / UniProt / PubMed</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">P0 核心底座</td>
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-deep-teal whitespace-nowrap">L1 官方 API</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-muted whitespace-nowrap">并发富集管道</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-[13px] font-medium text-deep-teal">已启用</span></td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-04 03:20</td>
+                  </tr>
+                  <tr data-level="L3" data-status="ENABLED" class="source-row hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">头部药企 IR Newsroom &amp; HKEXnews 18A</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">P1 企业披露</td>
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-slate-ink whitespace-nowrap">L3 公开网页 / RSS</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-muted whitespace-nowrap">Watchlist RSS + 公告检索</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-[13px] font-medium text-deep-teal">已启用</span></td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-04 09:30</td>
+                  </tr>
+                  <tr data-level="L4" data-status="ENABLED" class="source-row hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">精选肿瘤公众号（医药魔方 / 良医汇 / 研发客）</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">T1 垂直精选</td>
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-slate-muted whitespace-nowrap">L4 人工投喂 / 替代</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-muted whitespace-nowrap">人工投喂 + 合规 RSS</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-[13px] font-medium text-deep-teal">已启用</span></td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-03 18:45</td>
+                  </tr>
+                  <tr data-level="L2" data-status="PENDING" class="source-row hover:bg-lab-canvas">
+                    <td class="px-4 py-2.5 text-[13px] font-medium text-slate-ink whitespace-nowrap">WHO ICTRP (含中国 ChiCTR)</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">V1 扩展源</td>
+                    <td class="px-4 py-2.5 font-mono text-[13px] text-slate-ink whitespace-nowrap">L2 定期数据包</td>
+                    <td class="px-4 py-2.5 text-[13px] text-slate-muted whitespace-nowrap">XML / CSV 快照导入</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-[13px] text-slate-muted">待接入</span></td>
+                    <td class="px-4 py-2.5 text-right text-[13px] text-slate-muted tabular-nums">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      // Mobile navigation drawer
+      const openBtn = document.getElementById('mobile-nav-open');
+      const closeBtn = document.getElementById('mobile-nav-close');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const backdrop = document.getElementById('mobile-nav-backdrop');
+
+      function setMobileNav(open) {
+        drawer.classList.toggle('hidden', !open);
+        drawer.classList.toggle('flex', open);
+        backdrop.classList.toggle('hidden', !open);
+      }
+      if (openBtn) openBtn.addEventListener('click', () => setMobileNav(true));
+      if (closeBtn) closeBtn.addEventListener('click', () => setMobileNav(false));
+      if (backdrop) backdrop.addEventListener('click', () => setMobileNav(false));
+
+      // Notice banner helpers
+      const noticeEl = document.getElementById('admin-notice');
+      const noticeTextEl = document.getElementById('admin-notice-text');
+      const noticeCloseEl = document.getElementById('admin-notice-close');
+
+      function showNotice(msg) {
+        noticeTextEl.textContent = msg;
+        noticeEl.classList.remove('hidden');
+      }
+      if (noticeCloseEl) {
+        noticeCloseEl.addEventListener('click', () => noticeEl.classList.add('hidden'));
+      }
+
+      document.getElementById('refresh-status-btn').addEventListener('click', () => {
+        showNotice('已完成信源水位线巡检：19 个已启用信源状态正常，最近同步于 2026-12-04 14:30。');
+      });
+
+      // Tab switching
+      const tabs = document.querySelectorAll('.admin-tab');
+      const panels = document.querySelectorAll('.admin-panel');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-tab');
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('bg-deep-teal', active);
+            t.classList.toggle('text-on-deep-teal', active);
+            t.classList.toggle('text-slate-muted', !active);
+          });
+          panels.forEach((p) => {
+            p.classList.toggle('hidden', p.id !== `panel-${target}`);
+          });
+        });
+      });
+
+      // Pending drug review queue interactions
+      let pendingCount = 5;
+      const kpiPending = document.getElementById('kpi-pending-count');
+      const queueSummary = document.getElementById('queue-summary');
+      const pendingBadges = document.querySelectorAll('.pending-badge');
+
+      function updatePendingDisplay() {
+        kpiPending.textContent = String(pendingCount);
+        queueSummary.textContent = `当前待处理 ${pendingCount} 项`;
+        pendingBadges.forEach((el) => { el.textContent = String(pendingCount); });
+      }
+
+      document.querySelectorAll('.review-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-action');
+          const id = btn.getAttribute('data-id');
+          const name = btn.getAttribute('data-name');
+          const row = document.querySelector(`tr[data-drug-row="${id}"]`);
+          if (!row || row.dataset.done === 'true') return;
+
+          row.dataset.done = 'true';
+          const statusCell = row.querySelector('.status-cell');
+          if (action === 'verify') {
+            statusCell.innerHTML = '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container border border-primary-90 text-[12px] font-medium">已确认有效</span>';
+            showNotice(`已将药物代号 ${name}（#${id}）标记为有效并合并至抗癌药主档。`);
+          } else {
+            statusCell.innerHTML = '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-95 text-error-30 border border-error-90 text-[12px] font-medium">已剔除</span>';
+            showNotice(`已将干扰词条 ${name}（#${id}）标记剔除。`);
+          }
+          row.querySelectorAll('.review-btn').forEach((b) => {
+            b.disabled = true;
+            b.classList.add('opacity-40', 'cursor-not-allowed');
+          });
+          pendingCount = Math.max(0, pendingCount - 1);
+          updatePendingDisplay();
+        });
+      });
+
+      // Manual article & RSS forms
+      let manualCount = 28;
+      const kpiManual = document.getElementById('kpi-manual-count');
+
+      document.getElementById('manual-import-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('article-title').value.trim();
+        const useLlm = document.getElementById('article-use-llm').checked;
+        manualCount += 1;
+        kpiManual.textContent = String(manualCount);
+        showNotice(`人工投喂导入成功：「${title}」已匹配抗癌药 2 个、临床试验 1 项${useLlm ? '，已完成中文要点与终点抽取' : ''}。`);
+        e.target.reset();
+      });
+
+      document.getElementById('rss-import-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const source = document.getElementById('rss-source').value.trim() || 'RSS 订阅源';
+        manualCount += 4;
+        kpiManual.textContent = String(manualCount);
+        showNotice(`RSS 抓取完成（${source}）：解析 18 条，命中肿瘤管线 6 条，新增入库 4 条，跳过重复 2 条。`);
+      });
+
+      // Source registry filters
+      const levelFilter = document.getElementById('source-level-filter');
+      const statusFilter = document.getElementById('source-status-filter');
+      const sourceRows = document.querySelectorAll('.source-row');
+
+      function filterSources() {
+        const levelVal = levelFilter.value;
+        const statusVal = statusFilter.value;
+        sourceRows.forEach((row) => {
+          const matchLevel = levelVal === 'ALL' || row.getAttribute('data-level') === levelVal;
+          const matchStatus = statusVal === 'ALL' || row.getAttribute('data-status') === statusVal;
+          row.classList.toggle('hidden', !(matchLevel && matchStatus));
+        });
+      }
+      levelFilter.addEventListener('change', filterSources);
+      statusFilter.addEventListener('change', filterSources);
+    });
+  </script>
+</body>
+</html>

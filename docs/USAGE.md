@@ -1,4 +1,4 @@
-# Pharm Intelligence 使用手册
+# PharmRadar（药研雷达）使用手册
 
 > 本手册面向开发者与日常情报运营人员，完整涵盖 **环境配置、多源增量/断点采集 CLI、LLM 研判配置、六大中文看板操作、数据导出以及 REST API 速查**。
 
@@ -93,17 +93,30 @@ uv run python -m src.cli sync clinical-trials --from 2026-01-01 --to 2026-06-30
 uv run python -m src.cli sync chembl-uniprot --limit 200
 ```
 
-### 2.3 企业披露、专利到期日与外部 RSS 扩展源
+### 2.3 企业披露、药企新闻稿与专利到期日
+
+药企跟踪名单统一维护在 `backend/config/pharma_watchlist.json`（涵盖美股礼来、默沙东、阿斯利康、BMS、辉瑞、强生、诺华、艾伯维、安进、吉利德、Moderna、百济神州，以及非美股/港股/A 股头部药企罗氏、第一三共、恒瑞医药、信达生物、康方生物、科伦博泰）。
 
 ```powershell
-# 同步重点肿瘤 Biotech 的 SEC EDGAR 8-K/6-K/10-Q 披露（L3 级证据）
+# 同步重点药企的 SEC EDGAR 8-K/6-K/10-Q 披露（L3 级证据；加 --include-annual 可同时抓取 10-K/20-F 年报）
 uv run python -m src.cli sync sec-edgar --days 90
+# uv run python -m src.cli sync sec-edgar --days 365 --include-annual --priority P0
+
+# 批量拉取配置清单内药企官方 IR 与 Newswire RSS（自动按肿瘤词典/药物别名过滤并关联机构）
+uv run python -m src.cli sync pharma-news
+# 仅拉取港股 / 非美股药企或指定公司：
+# uv run python -m src.cli sync pharma-news --market HKEX
+# uv run python -m src.cli sync pharma-news --company roche --company daiichi_sankyo
+
+# 同步港交所披露易（HKEXnews）18A 及两地上市抗癌药企自愿性/临床/BD 公告（百济、恒瑞、信达、康方、科伦博泰等）
+uv run python -m src.cli sync hkexnews --days 90
+# uv run python -m src.cli sync hkexnews --company innovent --company akeso
 
 # 同步 FDA Orange Book 小分子专利到期日（支持在线下载或传入本地 --file）
 uv run python -m src.cli sync orange-book
 # uv run python -m src.cli sync orange-book --file data/orangebook.zip
 
-# 接入任意标准 RSS / Atom XML 订阅源（默认过滤肿瘤关键词或已知抗癌药）
+# 接入任意临时 RSS / Atom XML 订阅源（默认过滤肿瘤关键词或已知抗癌药）
 uv run python -m src.cli sync rss --url "https://example.com/feed.xml" --source "FierceBiotech"
 # 不过滤全量导入可加 --all：
 uv run python -m src.cli sync rss --url "https://example.com/feed.xml" --source "肿瘤资讯" --all
@@ -118,6 +131,10 @@ uv run python -m src.cli report enrich-llm --limit 20
 
 # 生成《全球抗癌药研发情报周报》（默认统计近 7 天，保存至 data/reports/weekly_YYYY-MM-DD.md）
 uv run python -m src.cli report weekly --days 7
+
+# 财报季 Pipeline 快照季度对账（比对上期快照与临床库，输出管线终止滞后/降期/静默移除预警报告）
+uv run python -m src.cli report reconcile-pipeline --file config/pipeline_snapshot.example.json
+# uv run python -m src.cli report reconcile-pipeline --file data/innovent_2026q1.json --previous data/innovent_2025q4.json
 ```
 
 ---

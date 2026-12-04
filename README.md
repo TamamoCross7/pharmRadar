@@ -1,4 +1,4 @@
-# Pharm Intelligence（新药研发与生物医药情报平台）
+# PharmRadar · 药研雷达（全球新药研发情报平台）
 
 > 对标 [智慧芽新药情报库 (PatSnap Synapse)](https://synapse.zhihuiya.com/) 的新药管线追踪、靶点竞争格局与多源情报决策系统。**MVP 阶段聚焦“全球抗癌药（肿瘤领域）”垂直赛道**，跑通全链路闭环后再横向扩展至自免、代谢、CNS 等疾病领域。
 
@@ -8,7 +8,7 @@
 
 生物医药研发与投研信息高度碎片化——药物分子与靶点机制散落在生信/化学公共库，临床进展登记在各国试验注册平台，获批与审评动态发布于药监机构，而最新的管线披露、BD 交易与早期信号则往往第一时间出现在企业财报、肿瘤学术会议摘要及垂直行业媒体中。
 
-**Pharm Intelligence** 采用 **“垂直病种切入 → 全维图谱穿透”** 策略：**MVP 阶段严格限定于抗癌药（实体瘤 + 血液瘤）**。肿瘤领域具备全球研发管线最密集、疾病分类标准清晰（OncoTree / MeSH Neoplasms）、临床终点高度结构化（`OS` / `PFS` / `ORR` / `DoR` / `HR` / `TRAE`）以及药物模态丰富（小分子靶向、单抗、双抗、ADC、PROTAC、CAR-T/TCR-T、肿瘤疫苗如 mRNA-4157/V940）的特点，最适合验证知识图谱与 AI 抽取能力。
+**PharmRadar（药研雷达）** 采用 **“垂直病种切入 → 全维图谱穿透”** 策略：**MVP 阶段严格限定于抗癌药（实体瘤 + 血液瘤）**。肿瘤领域具备全球研发管线最密集、疾病分类标准清晰（OncoTree / MeSH Neoplasms）、临床终点高度结构化（`OS` / `PFS` / `ORR` / `DoR` / `HR` / `TRAE`）以及药物模态丰富（小分子靶向、单抗、双抗、ADC、PROTAC、CAR-T/TCR-T、肿瘤疫苗如 mRNA-4157/V940）的特点，最适合验证知识图谱与 AI 抽取能力。
 
 系统核心解决三大问题：
 
@@ -88,8 +88,11 @@ flowchart TB
 
 为补齐从“基础信息”到“专业抗癌药情报系统”的闭环，MVP 与后续版本重点纳入以下官方信源：
 
-1. **肿瘤监管与审评审批库（MVP 必接 `openFDA`）**：美国 **openFDA / Drugs@FDA**（FDA Oncology Center of Excellence 抗癌药获批、适应症扩展与说明书更新）；后续扩展中国 **NMPA / CDE**（抗癌药 IND/NDA 受理、突破性治疗品种公示）、欧盟 **EMA**。
-2. **肿瘤企业公开披露（MVP 必接 `SEC EDGAR`）**：美国 **SEC EDGAR**（Biotech 药企 8-K / 10-K / 10-Q 披露的肿瘤临床期中数据与管线砍除，标注为「企业披露」）；后续扩展港交所**披露易**（18A 创新药企公告）与药企官网 Press Releases。
+1. **肿瘤监管与审评审批库（MVP 必接 `openFDA` + `EMA`）**：美国 **openFDA / Drugs@FDA**（FDA Oncology Center of Excellence 抗癌药获批、适应症扩展与说明书更新）与欧盟 **EMA Medicines Data**（官方每日人用药品授权、孤儿药认定与 EPAR 结构化数据）；后续扩展中国 **NMPA / CDE**（抗癌药 IND/NDA 受理、突破性治疗品种公示）。
+2. **头部药企与核心肿瘤 Biotech 一手披露（分层接入，不写单站重型爬虫）**：
+   - **P0 — `SEC EDGAR` 配置化扩充（L1 官方 API）**：覆盖礼来（Eli Lilly）、默沙东、阿斯利康、BMS、辉瑞、强生、诺华、艾伯维、安进、吉利德、Moderna 及核心肿瘤 Biotech 的 `8-K / 6-K / 10-Q / 10-K / 20-F` 披露（标注为 `L3_企业披露`）。
+   - **P1 — 药企官方 IR / Newswire RSS 聚合（L3 公开订阅）**：针对千亿美元级大药企单个早期/中期肿瘤管线常不触发 SEC `8-K` 重大性门槛的盲区，以及非美股头部药企（**罗氏 Roche、第一三共 Daiichi Sankyo**）与港股/A股重点肿瘤药企（**恒瑞医药、信达生物、康方生物、科伦博泰**），统一接入药企官方 IR Newsroom RSS 及 Newswire 订阅流，经肿瘤词典与药物别名过滤后入库，第一时间捕获临床读出、PDUFA/受理与 BD 交易。
+   - **P2 — 港交所披露易与季报管线快照**：补充港股 18A 肿瘤药企（信达、康方、科伦博泰等）自愿性公告，并在财报季对头部药企 Pipeline 表做低频季度对账，识别“悄悄砍管线”。
 3. **全球五大肿瘤学会议摘要（抗癌药情报核心护城河）**：**ASCO**（美国临床肿瘤学会）、**ESMO**（欧洲肿瘤内科学会）、**AACR**（早期靶点与临床前抗癌药）、**ASH**（血液瘤核心会议）、**SITC**（肿瘤免疫治疗学会）公开题录与开放摘要。
 4. **多国临床注册与医药专利（V2 扩展）**：中国 **CTR / ChiCTR**、欧盟 **EU CTIS**，以及 FDA Orange/Purple Book 与 USPTO PatentsView / Lens.org 化合物及序列核心专利。
 
@@ -99,9 +102,9 @@ flowchart TB
 
 | 采集级别 | 获取机制 | 覆盖信源 | 自动化与替代策略 |
 | :--- | :--- | :--- | :--- |
-| **L1：官方免费 REST API** | 标准 JSON/XML 接口，遵守速率限制与规范请求头 | • **ClinicalTrials.gov API v2** *(本机实测直连 HTTP 200)*<br>• **openFDA API**（含审批 & Orange Book）*(本机实测 200)*<br>• **PubMed / Europe PMC API** *(本机实测 200)*<br>• **ChEMBL / UniProt API** *(本机实测 200)*、PubChem<br>• **SEC EDGAR API**（需规范邮箱 User-Agent）<br>• **USPTO PatentsView / Lens.org Patent API** | **100% 稳定自动化**：共享 `httpx.AsyncClient` + `Semaphore` 并发限流 + 指数退避重试 + 断点游标 |
+| **L1：官方免费 REST API** | 标准 JSON/XML 接口，遵守速率限制与规范请求头 | • **ClinicalTrials.gov API v2** *(本机实测直连 HTTP 200)*<br>• **openFDA API**（含审批 & Orange Book）*(本机实测 200)*<br>• **PubMed / Europe PMC API** *(本机实测 200)*<br>• **ChEMBL / UniProt API** *(本机实测 200)*、PubChem<br>• **SEC EDGAR API**（需规范邮箱 User-Agent；配置化追踪头部药企与核心肿瘤 Biotech 的 `8-K/6-K/10-Q/10-K/20-F`）<br>• **USPTO PatentsView / Lens.org Patent API** | **100% 稳定自动化**：共享 `httpx.AsyncClient` + `Semaphore` 并发限流 + 指数退避重试 + 断点游标 |
 | **L2：官方定期 Bulk 数据包** | 官网提供 `.zip` / `.csv` / `.xlsx` / `.json` 全量或定期快照 | • **FDA Orange Book & Purple Book**（专利与独占期到期日）<br>• **欧盟 EMA**（官方每日更新 JSON/Excel 药品全表）<br>• **WHO ICTRP**（聚合全球含**中国 ChiCTR** 的标准 XML/CSV 快照） | **100% 稳定自动化**：定时下载官方包并在本地算 Diff，稳定性远高于脆弱网页爬虫 |
-| **L3：公开网页 / RSS 源** | 无 API，但公开访问且无验证码拦截 | • 跨国/中国药企官网 Newsroom / RSS<br>• 英文医药快讯 RSS（FierceBiotech / BioSpace）<br>• 港交所披露易（18A 抗癌药企公告） | **温和合规采集**：优先 RSS/Sitemap/公开 JSON 接口，单域 2~5s 限速并遵守 `robots.txt` |
+| **L3：公开网页 / RSS 源** | 无 API，但公开访问且无验证码拦截 | • 药企官方 IR Newsroom RSS / Newswire（PR Newswire · Business Wire · GlobeNewswire）<br>• 英文医药快讯 RSS（FierceBiotech / BioSpace）<br>• 港交所披露易（18A 抗癌药企公告） | **温和合规采集**：拒绝为单个药企官网编写脆弱的定制爬虫，优先标准 RSS/Newswire/公开 JSON，单域 2~5s 限速并遵守 `robots.txt` |
 | **L4：强反爬 / 封闭生态** | 图形/滑块验证码、动态签名加密或封闭权限 | • **中国 NMPA / CDE**（临床试验登记与审评公示）<br>• **微信公众号**（T1 精选 12 个号）<br>• **ASCO / ESMO 付费全文** | **不做反爬对抗**，采用以下三条务实合规替代路径 |
 
 #### 针对 L4（中国 CDE、微信公众号）的三条合规替代路径
@@ -272,7 +275,7 @@ pharm_intelligence/
 flowchart LR
     M0["M0 FastAPI 骨架与异步底座<br/>(Day 1-2)<br/>uv/ruff · 领域分包 · Async DB · FTS5"]
     M1["M1 肿瘤试验 90 天增量流<br/>(Week 1)<br/>ClinicalTrials v2 · 快照Diff · 事件生成"]
-    M2["M2 监管/靶点/文献异步富集<br/>(Week 2)<br/>openFDA · ChEMBL/UniProt · PubMed"]
+    M2["M2 监管/靶点/文献异步富集<br/>(Week 2)<br/>openFDA/EMA · ChEMBL/UniProt/PubChem · PubMed"]
     M3["M3 六大中文看板与导出<br/>(Week 3)<br/>FastAPI+HTMX+ECharts · CSV/Excel导出"]
     M4["M4 AI 研判、周报与快讯<br/>(Week 4)<br/>LLM增量抽取 · 周报 · SEC/OrangeBook/HITL"]
 
@@ -291,8 +294,8 @@ flowchart LR
   * [ ] 在 `src/trials/service.py` 实现字段级快照 Diff，捕捉状态终止/暂停、阶段跃升、首次结果登记等异动写入 `trial_changelog`，自动触发 `L2_临床注册` 级 `rd_event`，并解析 `resultsSection` 存入 `clinical_result`。
 
 * **M2：监管获批 + 靶点主档 + 医学文献异步富集（Week 2）**
-  * [ ] `approvals` 域接入 **openFDA**，采集 FDA 抗癌药批准与适应症扩展记录，生成最高级别 **`L1_官方监管`** 获批事件。
-  * [ ] `drugs` 域实现三层消歧漏斗（清洗联合用药与 `Placebo` 等背景词），使用 `asyncio.TaskGroup` 并发调用 **ChEMBL + UniProt** 回填标准 ID、靶点基因、MoA 与模态；未命中研发代号标为 `PENDING` 进入人工复核队列。
+  * [ ] `approvals` 域接入 **openFDA** 与 **EMA Medicines Data**（L2 官方每日 JSON 包），采集欧美抗癌药批准、孤儿药认定与适应症扩展记录，写入 `regulatory_approval` 并生成最高级别 **`L1_官方监管`** 获批事件。
+  * [ ] `drugs` 域实现三层消歧漏斗（清洗联合用药与 `Placebo` 等背景词），使用 `asyncio.TaskGroup` 并发调用 **ChEMBL + UniProt + PubChem** 回填标准 ID（含 `pubchem_cid`）、SMILES/InChIKey 理化属性、靶点基因、MoA 与模态；未命中研发代号标为 `PENDING` 进入人工复核队列。
   * [ ] `intelligence` 域按重点 `NCT` 号与热药名接入 **PubMed** 摘要写入 `evidence_doc`（标识预印本）并通过 `doc_entity_link` 挂载实体。
 
 * **M3：上线 6 大中文情报看板与数据导出（Week 3）**
@@ -305,11 +308,24 @@ flowchart LR
   * [ ] 实现 `report weekly` 命令一键产出可溯源的《全球抗癌药研发情报周报（YYYY-MM-DD）.md》。
   * [ ] 接入 **SEC EDGAR**（L1 官方，美股肿瘤 Biotech 8-K 披露，标为 `L3_企业披露`）与 **FDA Orange Book** Bulk JSON（L2 官方包，轻量补齐化药专利到期日）。
   * [ ] 上线 **`/admin/import` 人工投喂与标准 RSS 接入器**，承接 T1 精选 12 个公众号（含增补肿瘤垂直号）与外部 CDE/会议快照（标为 `L4_媒体快讯`）。
+* **M4.5：头部药企一手披露增强计划（Pharma Watchlist & IR RSS，增量迭代）**
+  * [x] **Step 1（配置化监控清单）**：新增 `backend/config/pharma_watchlist.json`，统一维护美股头部药企（礼来、默沙东、阿斯利康、BMS、辉瑞、强生、诺华、艾伯维、安进、吉利德、Moderna、百济神州及核心 Biotech）与优先纳入的非美股/港股/A 股药企（**罗氏、第一三共、恒瑞医药、信达生物、康方生物、科伦博泰**）的标准机构名、SEC CIK、港/A 股代码、官方 IR/Newswire RSS URL 及优先级，消除硬编码。
+  * [x] **Step 2（SEC EDGAR 升级）**：改造 `backend/src/ingestion/sec_edgar.py` 读取配置清单，支持 `--include-annual` 拉取 `10-K / 20-F` 年报管线与专利披露，支持单 CIK 容错并强化 `organization` 与 `evidence_doc` / `rd_event` 的自动关联。
+  * [x] **Step 3（药企官方新闻稿批量 RSS 采集）**：新增 `backend/src/ingestion/pharma_news.py` 并复用 `backend/src/ingestion/importer.py` 现有 `sync_rss_feed` 能力，在 `backend/src/cli.py` 新增批量命令 `sync pharma-news`（支持 `--market` / `--company` / `--priority` 筛选），按肿瘤词典 + 药物别名库过滤噪音，写入 `evidence_doc`（标为 `L3_企业披露`）并绑定 `PUBLISHER` 机构关联。
+  * [x] **Step 4（P2 扩展预留）**：新增 `backend/src/ingestion/hkexnews.py` 与 `cli.py sync hkexnews` 接入港交所披露易（HKEXnews）18A 肿瘤药企自愿性/审批/BD 公告；新增 `backend/src/ingestion/pipeline_reconcile.py`、`backend/config/pipeline_snapshot.example.json` 与 `cli.py report reconcile-pipeline` 实现财报季 Pipeline 快照低频季度对账流程（识别临床库未及时更新的管线终止、降期及静默移除）。
+  * [x] **Step 5（测试与手册同步）**：在 `backend/tests/ingestion/test_pharma_watchlist.py` 及 `backend/tests/ingestion/test_m45_step4.py` 补充离线 Mock 单元测试（覆盖配置加载、市场过滤、机构建档、SEC 年报扩展、批量 RSS 容错/去重、HKEXnews 公告与 Pipeline 快照对账），并同步更新 `docs/USAGE.md` CLI 运维说明。
 
 ### 8.2 中长期演进（Phase 2 & Phase 3）
 
-* **Phase 2（机制深化与规模化检索升级）**：接入 `TCGA`、`CCLE`、`COSMIC`、`ClinVar`、`IEDB`、`Reactome`、`AlphaFold DB` 与 **ASCO/ESMO/AACR/ASH/SITC** 年会题录，上线**肿瘤靶点 × 癌种竞争热力图**；当数据迈向百万级时切换 **PostgreSQL 16 + Meilisearch + pgvector + Arq/Celery** 异步任务队列。
-* **Phase 3（全球多监管、专利悬崖与跨病种扩展）**：扩展欧盟 `EMA`、**WHO ICTRP（含 ChiCTR）**、港交所 18A 披露及 `USPTO PatentsView / Lens.org` 全球专利家族；引入 **MMseqs2** 支撑抗体/ADC 生物序列相似度预警；将验证成熟的肿瘤底座横向复刻至自免、代谢（GLP-1）与 CNS 赛道。
+* **Phase 2（机制深化与规模化检索升级）**：
+  * **肿瘤突变与机制层接入（不拉取原始测序大文件，统一走“聚合 API / 轻量级汇总表本地化”模式挂载至 `target` 与 `indication` 主档）**：
+    * **TCGA（真实患者队列）**：对接 GDC REST API（`api.gdc.cancer.gov`）直接获取按癌种 × 基因聚合的突变计数，并结合 cBioPortal API / UCSC Xena 轻量临床随访矩阵，本地计算各癌种患者人群覆盖率与生存预后（OS/DFS），服务适应症立项评估。
+    * **CCLE / DepMap（细胞系与基因依赖性）**：定期同步 L2 Bulk 轻量汇总 CSV（`Model.csv`、`OmicsSomaticMutations.csv`、`CRISPRGeneEffect.csv` 及 PRISM/GDSC 药敏 IC50/AUC 表）至本地，支撑靶点敲除依赖性（合成致死）验证与临床前耐药预测。
+    * **COSMIC（体细胞与耐药突变）**：本地化导入过滤后的 `CosmicMutantExport` 驱动突变频率表与 `CosmicResistanceMutations` 继发耐药突变映射表，支撑二/三代靶向药迭代覆盖谱评估与共享新抗原筛选（*注：商业化部署前需确认 Sanger 商业授权*）。
+    * **ClinVar（致病性评级与伴随诊断）**：结合 NCBI E-utilities API 实时查询与 NCBI FTP 全量汇总表 `variant_summary.txt.gz` 本地化过滤（聚焦 `Pathogenic / Likely pathogenic` 肿瘤相关变异），服务精准临床试验入组标准与伴随诊断（CDx）关联。
+  * **免疫表位、通路结构与学术会议扩展**：接入 `IEDB`、`Reactome`、`AlphaFold DB` 与 **ASCO/ESMO/AACR/ASH/SITC** 年会题录，上线**肿瘤靶点 × 癌种竞争热力图**。
+  * **规模化架构升级**：当数据迈向百万级时切换 **PostgreSQL 16 + Meilisearch + pgvector + Arq/Celery** 异步任务队列。
+* **Phase 3（全球多监管、专利悬崖与跨病种扩展）**：扩展中国 **NMPA / CDE**、**WHO ICTRP（含 ChiCTR）**、港交所 18A 披露及 `USPTO PatentsView / Lens.org` 全球专利家族；引入 **MMseqs2** 支撑抗体/ADC 生物序列相似度预警；将验证成熟的肿瘤底座横向复刻至自免、代谢（GLP-1）与 CNS 赛道。
 
 ---
 

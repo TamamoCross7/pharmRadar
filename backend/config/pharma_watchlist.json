@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "companies": [
+    {
+      "code": "eli_lilly",
+      "name": "Eli Lilly and Company",
+      "zh_name": "礼来",
+      "market": "US",
+      "country": "US",
+      "ticker": "LLY",
+      "priority": "P0",
+      "sec_cik": "0000059478",
+      "aliases": ["Eli Lilly", "Lilly", "礼来"],
+      "rss_feeds": [
+        {
+          "name": "Eli Lilly Investor News",
+          "url": "https://investor.lilly.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "merck",
+      "name": "Merck & Co.",
+      "zh_name": "默沙东",
+      "market": "US",
+      "country": "US",
+      "ticker": "MRK",
+      "priority": "P0",
+      "sec_cik": "0000310158",
+      "aliases": ["Merck", "Merck & Co.", "MSD", "默沙东"],
+      "rss_feeds": [
+        {
+          "name": "Merck Media News",
+          "url": "https://www.merck.com/media/news/feed/",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "astrazeneca",
+      "name": "AstraZeneca",
+      "zh_name": "阿斯利康",
+      "market": "US",
+      "country": "GB",
+      "ticker": "AZN",
+      "priority": "P0",
+      "sec_cik": "0000901832",
+      "aliases": ["AstraZeneca", "AZ", "阿斯利康"],
+      "rss_feeds": [
+        {
+          "name": "AstraZeneca Press Releases",
+          "url": "https://www.astrazeneca.com/media-centre/press-releases.rss.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "bms",
+      "name": "Bristol Myers Squibb",
+      "zh_name": "百时美施贵宝",
+      "market": "US",
+      "country": "US",
+      "ticker": "BMY",
+      "priority": "P0",
+      "sec_cik": "0000014272",
+      "aliases": ["Bristol Myers Squibb", "Bristol-Myers Squibb", "BMS", "百时美施贵宝"],
+      "rss_feeds": [
+        {
+          "name": "BMS News Releases",
+          "url": "https://news.bms.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "pfizer",
+      "name": "Pfizer",
+      "zh_name": "辉瑞",
+      "market": "US",
+      "country": "US",
+      "ticker": "PFE",
+      "priority": "P0",
+      "sec_cik": "0000078003",
+      "aliases": ["Pfizer", "Seagen", "辉瑞"],
+      "rss_feeds": [
+        {
+          "name": "Pfizer Press Releases",
+          "url": "https://www.pfizer.com/news/press-release/rss",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "jnj",
+      "name": "Johnson & Johnson",
+      "zh_name": "强生",
+      "market": "US",
+      "country": "US",
+      "ticker": "JNJ",
+      "priority": "P0",
+      "sec_cik": "0000200406",
+      "aliases": ["Johnson & Johnson", "Janssen", "J&J", "强生"],
+      "rss_feeds": [
+        {
+          "name": "Johnson & Johnson Press Releases",
+          "url": "https://www.jnj.com/media-center/press-releases.rss",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "novartis",
+      "name": "Novartis",
+      "zh_name": "诺华",
+      "market": "US",
+      "country": "CH",
+      "ticker": "NVS",
+      "priority": "P0",
+      "sec_cik": "0001114448",
+      "aliases": ["Novartis", "诺华"],
+      "rss_feeds": [
+        {
+          "name": "Novartis Media Releases",
+          "url": "https://www.novartis.com/news/media-releases/rss.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "abbvie",
+      "name": "AbbVie",
+      "zh_name": "艾伯维",
+      "market": "US",
+      "country": "US",
+      "ticker": "ABBV",
+      "priority": "P0",
+      "sec_cik": "0001551152",
+      "aliases": ["AbbVie", "ImmunoGen", "艾伯维"],
+      "rss_feeds": [
+        {
+          "name": "AbbVie News Releases",
+          "url": "https://news.abbvie.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "amgen",
+      "name": "Amgen",
+      "zh_name": "安进",
+      "market": "US",
+      "country": "US",
+      "ticker": "AMGN",
+      "priority": "P0",
+      "sec_cik": "0000318154",
+      "aliases": ["Amgen", "安进"],
+      "rss_feeds": [
+        {
+          "name": "Amgen Press Releases",
+          "url": "https://www.amgen.com/newsroom/press-releases/rss",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "gilead",
+      "name": "Gilead Sciences",
+      "zh_name": "吉利德",
+      "market": "US",
+      "country": "US",
+      "ticker": "GILD",
+      "priority": "P0",
+      "sec_cik": "0000882095",
+      "aliases": ["Gilead", "Gilead Sciences", "Kite", "吉利德"],
+      "rss_feeds": [
+        {
+          "name": "Gilead Press Releases",
+          "url": "https://www.gilead.com/news-and-press/press-room/press-releases/rss",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "moderna",
+      "name": "Moderna",
+      "zh_name": "摩德纳",
+      "market": "US",
+      "country": "US",
+      "ticker": "MRNA",
+      "priority": "P0",
+      "sec_cik": "0001682852",
+      "aliases": ["Moderna", "摩德纳"],
+      "rss_feeds": [
+        {
+          "name": "Moderna Investor News",
+          "url": "https://investors.modernatx.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "beigene",
+      "name": "BeiGene / BeOne Medicines",
+      "zh_name": "百济神州",
+      "market": "US",
+      "country": "CN",
+      "ticker": "ONC",
+      "priority": "P0",
+      "sec_cik": "0001651308",
+      "hkex_code": "06160",
+      "cn_stock_code": "688235.SH",
+      "aliases": ["BeiGene", "BeOne Medicines", "百济神州"],
+      "rss_feeds": [
+        {
+          "name": "BeOne Medicines Investor News",
+          "url": "https://ir.beonemedicines.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "revolution_medicines",
+      "name": "Revolution Medicines",
+      "zh_name": "Revolution Medicines",
+      "market": "US",
+      "country": "US",
+      "ticker": "RVMD",
+      "priority": "P1",
+      "sec_cik": "0001628171",
+      "aliases": ["Revolution Medicines", "RevMed"],
+      "rss_feeds": [
+        {
+          "name": "Revolution Medicines News",
+          "url": "https://ir.revmed.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "legend_biotech",
+      "name": "Legend Biotech",
+      "zh_name": "传奇生物",
+      "market": "US",
+      "country": "US",
+      "ticker": "LEGN",
+      "priority": "P1",
+      "sec_cik": "0001801198",
+      "aliases": ["Legend Biotech", "传奇生物"],
+      "rss_feeds": [
+        {
+          "name": "Legend Biotech Investor News",
+          "url": "https://investors.legendbiotech.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "summit_therapeutics",
+      "name": "Summit Therapeutics",
+      "zh_name": "Summit Therapeutics",
+      "market": "US",
+      "country": "US",
+      "ticker": "SMMT",
+      "priority": "P1",
+      "sec_cik": "0001599298",
+      "aliases": ["Summit Therapeutics"],
+      "rss_feeds": [
+        {
+          "name": "Summit Therapeutics News",
+          "url": "https://www.smmttx.com/feed/",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "roche",
+      "name": "Roche",
+      "zh_name": "罗氏",
+      "market": "SIX",
+      "country": "CH",
+      "ticker": "ROG.SW",
+      "priority": "P0",
+      "sec_cik": null,
+      "aliases": ["Roche", "F. Hoffmann-La Roche", "Genentech", "罗氏"],
+      "rss_feeds": [
+        {
+          "name": "Roche Media Releases",
+          "url": "https://www.roche.com/rss/media-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "daiichi_sankyo",
+      "name": "Daiichi Sankyo",
+      "zh_name": "第一三共",
+      "market": "TSE",
+      "country": "JP",
+      "ticker": "4568.T",
+      "priority": "P0",
+      "sec_cik": null,
+      "aliases": ["Daiichi Sankyo", "第一三共"],
+      "rss_feeds": [
+        {
+          "name": "Daiichi Sankyo News",
+          "url": "https://www.daiichisankyo.com/rss/news.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "hengrui",
+      "name": "Jiangsu Hengrui Pharmaceuticals",
+      "zh_name": "恒瑞医药",
+      "market": "CN",
+      "country": "CN",
+      "ticker": "600276.SH",
+      "priority": "P0",
+      "sec_cik": null,
+      "hkex_code": "01276",
+      "cn_stock_code": "600276.SH",
+      "aliases": ["Hengrui", "Jiangsu Hengrui", "恒瑞医药", "恒瑞"],
+      "rss_feeds": [
+        {
+          "name": "Hengrui Oncology Newswire",
+          "url": "https://news.google.com/rss/search?q=%22Hengrui%22+(oncology+OR+cancer+OR+ADC+OR+Phase+OR+FDA+OR+NMPA)&hl=en-US&gl=US&ceid=US:en",
+          "channel": "newswire_rss",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "innovent",
+      "name": "Innovent Biologics",
+      "zh_name": "信达生物",
+      "market": "HKEX",
+      "country": "CN",
+      "ticker": "01801.HK",
+      "priority": "P0",
+      "sec_cik": null,
+      "hkex_code": "01801",
+      "aliases": ["Innovent", "Innovent Biologics", "信达生物", "信达"],
+      "rss_feeds": [
+        {
+          "name": "Innovent Biologics Newswire",
+          "url": "https://news.google.com/rss/search?q=%22Innovent+Biologics%22+(oncology+OR+cancer+OR+Phase+OR+FDA+OR+NMPA)&hl=en-US&gl=US&ceid=US:en",
+          "channel": "newswire_rss",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "akeso",
+      "name": "Akeso, Inc.",
+      "zh_name": "康方生物",
+      "market": "HKEX",
+      "country": "CN",
+      "ticker": "09926.HK",
+      "priority": "P0",
+      "sec_cik": null,
+      "hkex_code": "09926",
+      "aliases": ["Akeso", "Akeso Biopharma", "康方生物", "康方"],
+      "rss_feeds": [
+        {
+          "name": "Akeso Biopharma Newswire",
+          "url": "https://news.google.com/rss/search?q=%22Akeso%22+(ivonescimab+OR+oncology+OR+cancer+OR+Phase+OR+FDA+OR+NMPA)&hl=en-US&gl=US&ceid=US:en",
+          "channel": "newswire_rss",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "kelun_biotech",
+      "name": "Sichuan Kelun-Biotech",
+      "zh_name": "科伦博泰",
+      "market": "HKEX",
+      "country": "CN",
+      "ticker": "06990.HK",
+      "priority": "P0",
+      "sec_cik": null,
+      "hkex_code": "06990",
+      "aliases": ["Kelun-Biotech", "Kelun Biotech", "科伦博泰"],
+      "rss_feeds": [
+        {
+          "name": "Kelun-Biotech Newswire",
+          "url": "https://news.google.com/rss/search?q=%22Kelun-Biotech%22+OR+%22Kelun+Biotech%22+(oncology+OR+ADC+OR+Phase+OR+FDA+OR+NMPA)&hl=en-US&gl=US&ceid=US:en",
+          "channel": "newswire_rss",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    }
+  ]
+}

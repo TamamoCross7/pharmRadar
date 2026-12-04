@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PharmRadar 工作台 — 临床试验全量检索与详情</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'deep-teal': '#0F766E',
+            'on-deep-teal': '#FFFFFF',
+            'lab-canvas': '#F8FAFC',
+            'panel-white': '#FFFFFF',
+            'slate-ink': '#0F172A',
+            'slate-muted': '#475569',
+            'hairline-border': '#E2E8F0',
+            'primary-99': '#F2FFFC',
+            'primary-95': '#B2FFF5',
+            'primary-90': '#9CF2E8',
+            'primary-40': '#006A63',
+            'primary-30': '#00504A',
+            'primary-20': '#003733',
+            'info-95': '#EFEFFF',
+            'info-90': '#DCE1FF',
+            'info-30': '#0039B5',
+            'warning-95': '#FFEDE5',
+            'warning-90': '#FFDBCE',
+            'warning-30': '#763300',
+            'error-95': '#FFEDEC',
+            'error-90': '#FFDADB',
+            'error-30': '#920029',
+            'neutral-95': '#F1F5F9',
+            'light-primary-container': '#F0FDFA',
+            'light-on-primary-container': '#115E59',
+            'light-surface-variant': '#F1F5F9',
+          },
+          fontFamily: {
+            body: ['"Inter"', '"Noto Sans SC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-lab-canvas text-slate-ink font-body text-[14px] leading-[22px] antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+  <div class="min-h-screen flex">
+
+    <!-- Mobile Navigation Drawer Backdrop -->
+    <div id="mobile-nav-backdrop" class="hidden fixed inset-0 z-40 bg-slate-ink/30 lg:hidden" aria-hidden="true"></div>
+
+    <!-- Mobile Navigation Drawer -->
+    <aside id="mobile-nav-drawer" class="hidden fixed inset-y-0 left-0 z-50 w-64 bg-panel-white border-r border-hairline-border flex-col justify-between lg:hidden" aria-label="移动端导航菜单">
+      <div class="flex flex-col">
+        <div class="h-14 px-4 border-b border-hairline-border flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded bg-deep-teal text-on-deep-teal flex items-center justify-center shrink-0">
+              <i data-lucide="radar" class="w-4 h-4" stroke-width="1.5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-none font-semibold text-slate-ink">PharmRadar</span>
+              <span class="text-[12px] leading-[16px] text-slate-muted">抗癌药情报工作台</span>
+            </div>
+          </div>
+          <button id="mobile-nav-close" type="button" aria-label="关闭导航菜单" class="w-8 h-8 rounded border border-hairline-border flex items-center justify-center text-slate-muted hover:text-slate-ink">
+            <i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+        <nav class="p-2 flex flex-col gap-1" aria-label="工作台模块">
+          <a href="../_2/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>全球态势概览</span>
+          </a>
+          <a href="../_3/code.html" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <span class="flex items-center gap-2">
+              <i data-lucide="bell-ring" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span>突破与失败雷达</span>
+            </span>
+            <span class="font-mono text-[12px] px-1.5 py-0.5 rounded bg-error-95 text-error-30 border border-error-90 tabular-nums">12</span>
+          </a>
+          <a href="../saas_dashboard/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <i data-lucide="database" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>抗癌药管线库</span>
+          </a>
+          <a href="../_1/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <i data-lucide="share-2" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>靶点竞争格局</span>
+          </a>
+          <a href="../trials_registry/code.html" aria-current="page" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium bg-light-primary-container text-light-on-primary-container border border-primary-90">
+            <i data-lucide="git-compare" class="w-4 h-4 shrink-0 text-deep-teal" stroke-width="1.5"></i>
+            <span>临床试验追踪</span>
+          </a>
+          <a href="../ai/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>医学证据与终点</span>
+          </a>
+          <a href="../approvals_reports/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>监管获批与周报</span>
+          </a>
+          <a href="../admin_console/code.html" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas">
+            <span class="flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span>采集与复核台</span>
+            </span>
+            <span class="font-mono text-[12px] px-1.5 py-0.5 rounded bg-warning-95 text-warning-30 border border-warning-90 tabular-nums">5</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Desktop Left Navigation Sidebar -->
+    <aside class="hidden lg:flex w-52 shrink-0 min-h-screen flex-col justify-between bg-panel-white border-r border-hairline-border">
+      <div class="flex flex-col">
+        <div class="h-14 px-4 border-b border-hairline-border flex items-center">
+          <a href="../_2/code.html" class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded bg-deep-teal text-on-deep-teal flex items-center justify-center shrink-0">
+              <i data-lucide="radar" class="w-4 h-4" stroke-width="1.5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-none font-semibold text-slate-ink">PharmRadar</span>
+              <span class="text-[12px] leading-[16px] text-slate-muted">抗癌药情报工作台</span>
+            </div>
+          </a>
+        </div>
+
+        <nav class="p-2 flex flex-col gap-1" aria-label="工作台模块">
+          <a href="../_2/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>全球态势概览</span>
+          </a>
+          <a href="../_3/code.html" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <span class="flex items-center gap-2">
+              <i data-lucide="bell-ring" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span>突破与失败雷达</span>
+            </span>
+            <span class="font-mono text-[12px] px-1.5 py-0.5 rounded bg-error-95 text-error-30 border border-error-90 tabular-nums">12</span>
+          </a>
+          <a href="../saas_dashboard/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="database" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>抗癌药管线库</span>
+          </a>
+          <a href="../_1/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="share-2" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>靶点竞争格局</span>
+          </a>
+          <a href="../trials_registry/code.html" aria-current="page" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium bg-light-primary-container text-light-on-primary-container border border-primary-90">
+            <i data-lucide="git-compare" class="w-4 h-4 shrink-0 text-deep-teal" stroke-width="1.5"></i>
+            <span>临床试验追踪</span>
+          </a>
+          <a href="../ai/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>医学证据与终点</span>
+          </a>
+          <a href="../approvals_reports/code.html" class="flex items-center gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span>监管获批与周报</span>
+          </a>
+          <a href="../admin_console/code.html" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-slate-muted hover:text-slate-ink hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <span class="flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span>采集与复核台</span>
+            </span>
+            <span class="font-mono text-[12px] px-1.5 py-0.5 rounded bg-warning-95 text-warning-30 border border-warning-90 tabular-nums">5</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-hairline-border flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-medium text-slate-ink">多源增量同步正常</span>
+          <span class="font-mono text-[12px] text-slate-muted tabular-nums">v2.4</span>
+        </div>
+        <span class="text-[12px] text-slate-muted">CT.gov · openFDA · PubMed</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Command Bar -->
+      <header class="h-14 bg-panel-white border-b border-hairline-border px-4 lg:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="mobile-nav-open" type="button" aria-label="打开导航菜单" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded border border-hairline-border text-slate-ink hover:bg-neutral-95 shrink-0">
+            <i data-lucide="menu" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+          <h1 class="text-[16px] leading-[24px] font-semibold text-slate-ink truncate">临床试验追踪</h1>
+
+          <!-- Connected View Mode Switcher -->
+          <div class="hidden sm:inline-flex items-center rounded border border-hairline-border bg-lab-canvas p-0.5" role="navigation" aria-label="临床试验视图切换">
+            <a href="../trials_registry/code.html" aria-current="page" class="px-2.5 py-1 rounded-sm bg-panel-white text-slate-ink border border-hairline-border text-[12px] font-medium">全量试验检索</a>
+            <a href="../diff/code.html" class="px-2.5 py-1 rounded-sm text-slate-muted hover:text-slate-ink text-[12px] font-medium transition-colors duration-150 ease-out">快照 Diff 追踪</a>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="export-trials-btn" type="button" class="inline-flex items-center justify-center gap-1.5 bg-panel-white text-slate-ink px-3 py-1.5 rounded border border-hairline-border text-[13px] font-medium hover:bg-neutral-95 transition-colors duration-150 ease-out">
+            <i data-lucide="download" class="w-4 h-4 text-slate-muted" stroke-width="1.5"></i>
+            <span class="hidden sm:inline">导出 CSV / Excel</span>
+            <span class="sm:hidden">导出</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Faceted Filter Bar -->
+      <div class="bg-panel-white border-b border-hairline-border px-4 lg:px-6 py-3 flex flex-wrap items-center gap-3">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.5"></i>
+          <input id="trial-search" type="search" placeholder="搜索 NCT 编号、试验标题、申办方或生物标志物..." class="w-full pl-9 pr-3 py-1.5 rounded border-hairline-border bg-lab-canvas text-[13px] text-slate-ink placeholder:text-slate-muted focus:border-deep-teal focus:ring-deep-teal">
+        </div>
+
+        <select id="phase-filter" aria-label="临床阶段筛选" class="rounded border-hairline-border bg-lab-canvas py-1.5 pl-3 pr-8 text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+          <option value="ALL">全部阶段</option>
+          <option value="Phase I">Phase I</option>
+          <option value="Phase II">Phase II</option>
+          <option value="Phase III">Phase III</option>
+          <option value="Phase IV">Phase IV</option>
+        </select>
+
+        <select id="status-filter" aria-label="招募状态筛选" class="rounded border-hairline-border bg-lab-canvas py-1.5 pl-3 pr-8 text-[13px] text-slate-ink focus:border-deep-teal focus:ring-deep-teal">
+          <option value="ALL">全部招募状态</option>
+          <option value="Recruiting">Recruiting (招募中)</option>
+          <option value="Active, not recruiting">Active, not recruiting</option>
+          <option value="Completed">Completed (已完成)</option>
+          <option value="Suspended">Suspended (临床暂停)</option>
+          <option value="Terminated">Terminated (已终止)</option>
+        </select>
+
+        <!-- Connected Segmented Results Toggle -->
+        <div class="inline-flex items-center rounded border border-hairline-border bg-lab-canvas p-0.5" role="group" aria-label="结果公布筛选">
+          <button type="button" data-results="ALL" class="res-btn px-2.5 py-1 rounded-sm bg-panel-white text-slate-ink border border-hairline-border text-[12px] font-medium">全部</button>
+          <button type="button" data-results="YES" class="res-btn px-2.5 py-1 rounded-sm text-slate-muted hover:text-slate-ink text-[12px] font-medium">已公布结果</button>
+          <button type="button" data-results="NO" class="res-btn px-2.5 py-1 rounded-sm text-slate-muted hover:text-slate-ink text-[12px] font-medium">未公布</button>
+        </div>
+
+        <span id="trials-count" class="text-[12px] text-slate-muted tabular-nums ml-auto">显示 7 项试验</span>
+      </div>
+
+      <!-- Export Toast Notice -->
+      <div id="trials-notice" class="hidden mx-4 lg:mx-6 mt-4 rounded-lg bg-light-primary-container border border-primary-90 px-4 py-2.5 flex items-center justify-between text-[13px] text-light-on-primary-container">
+        <span id="trials-notice-text"></span>
+        <button id="trials-notice-close" type="button" aria-label="关闭通知"><i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i></button>
+      </div>
+
+      <!-- Split Workspace: Trials Table Left + Detail Inspector Right -->
+      <div class="flex-1 flex flex-col xl:flex-row min-h-0">
+
+        <!-- Left Trials Registry Table -->
+        <main class="flex-1 min-w-0 p-4 lg:p-6 flex flex-col gap-4">
+          <section class="bg-panel-white border border-hairline-border rounded-lg overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-hairline-border bg-light-surface-variant flex items-center justify-between gap-2">
+              <h2 class="text-[14px] font-semibold text-slate-ink">肿瘤干预性临床试验注册库</h2>
+              <span class="text-[12px] text-slate-muted">点击任意行查看试验全景详情与字段变更审计</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-lab-canvas border-b border-hairline-border">
+                  <tr>
+                    <th scope="col" class="px-3 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">NCT 编号</th>
+                    <th scope="col" class="px-3 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">试验标题与癌种</th>
+                    <th scope="col" class="px-3 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">阶段</th>
+                    <th scope="col" class="px-3 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">招募状态</th>
+                    <th scope="col" class="px-3 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">入组 N</th>
+                    <th scope="col" class="px-3 py-2.5 text-[12px] font-medium text-slate-muted whitespace-nowrap">结果</th>
+                    <th scope="col" class="px-3 py-2.5 text-[12px] font-medium text-slate-muted text-right whitespace-nowrap">最近更新</th>
+                  </tr>
+                </thead>
+                <tbody id="trials-tbody" class="divide-y divide-hairline-border">
+                  <tr data-nct="NCT03529110" data-phase="Phase III" data-status="Active, not recruiting" data-results="YES" aria-selected="true" class="trial-row bg-light-primary-container cursor-pointer transition-colors duration-150 ease-out">
+                    <td class="px-3 py-2.5 font-mono text-[13px] text-deep-teal font-medium tabular-nums whitespace-nowrap">NCT03529110</td>
+                    <td class="px-3 py-2.5">
+                      <div class="text-[13px] font-medium text-slate-ink line-clamp-1">DESTINY-Breast03: DS-8201a vs T-DM1 in HER2+ Breast Cancer</div>
+                      <div class="text-[12px] text-slate-muted">第一三共 / 阿斯利康 · HER2+ 乳腺癌</div>
+                    </td>
+                    <td class="px-3 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">Phase III</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container border border-primary-90 text-[12px] font-medium">Active, not recruiting</span></td>
+                    <td class="px-3 py-2.5 text-right font-mono text-[13px] tabular-nums">524</td>
+                    <td class="px-3 py-2.5 text-[12px] font-medium text-deep-teal whitespace-nowrap">已公布</td>
+                    <td class="px-3 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-11-18</td>
+                  </tr>
+
+                  <tr data-nct="NCT05347134" data-phase="Phase III" data-status="Recruiting" data-results="NO" class="trial-row hover:bg-lab-canvas cursor-pointer transition-colors duration-150 ease-out">
+                    <td class="px-3 py-2.5 font-mono text-[13px] text-deep-teal font-medium tabular-nums whitespace-nowrap">NCT05347134</td>
+                    <td class="px-3 py-2.5">
+                      <div class="text-[13px] font-medium text-slate-ink line-clamp-1">SKB264 (MK-2870) vs Chemotherapy in Previously Treated TNBC</div>
+                      <div class="text-[12px] text-slate-muted">科伦博泰 / 默沙东 · 三阴性乳腺癌</div>
+                    </td>
+                    <td class="px-3 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">Phase III</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-primary-99 text-primary-30 border border-primary-90 text-[12px] font-medium">Recruiting</span></td>
+                    <td class="px-3 py-2.5 text-right font-mono text-[13px] tabular-nums">398</td>
+                    <td class="px-3 py-2.5 text-[12px] text-slate-muted whitespace-nowrap">未公布</td>
+                    <td class="px-3 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-11-28</td>
+                  </tr>
+
+                  <tr data-nct="NCT05499390" data-phase="Phase III" data-status="Completed" data-results="YES" class="trial-row hover:bg-lab-canvas cursor-pointer transition-colors duration-150 ease-out">
+                    <td class="px-3 py-2.5 font-mono text-[13px] text-deep-teal font-medium tabular-nums whitespace-nowrap">NCT05499390</td>
+                    <td class="px-3 py-2.5">
+                      <div class="text-[13px] font-medium text-slate-ink line-clamp-1">HARMONi-2: AK112 vs Pembrolizumab in 1L PD-L1+ NSCLC</div>
+                      <div class="text-[12px] text-slate-muted">康方生物 · 一线 PD-L1+ 非小细胞肺癌</div>
+                    </td>
+                    <td class="px-3 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">Phase III</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-deep-teal text-on-deep-teal text-[12px] font-medium">Completed</span></td>
+                    <td class="px-3 py-2.5 text-right font-mono text-[13px] tabular-nums">398</td>
+                    <td class="px-3 py-2.5 text-[12px] font-medium text-deep-teal whitespace-nowrap">已公布</td>
+                    <td class="px-3 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-11-24</td>
+                  </tr>
+
+                  <tr data-nct="NCT04818333" data-phase="Phase III" data-status="Recruiting" data-results="NO" class="trial-row hover:bg-lab-canvas cursor-pointer transition-colors duration-150 ease-out">
+                    <td class="px-3 py-2.5 font-mono text-[13px] text-deep-teal font-medium tabular-nums whitespace-nowrap">NCT04818333</td>
+                    <td class="px-3 py-2.5">
+                      <div class="text-[13px] font-medium text-slate-ink line-clamp-1">SHR-A1811 in HER2-Mutant Advanced Non-Small Cell Lung Cancer</div>
+                      <div class="text-[12px] text-slate-muted">恒瑞医药 · HER2 突变 NSCLC</div>
+                    </td>
+                    <td class="px-3 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">Phase III</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-primary-99 text-primary-30 border border-primary-90 text-[12px] font-medium">Recruiting</span></td>
+                    <td class="px-3 py-2.5 text-right font-mono text-[13px] tabular-nums">280</td>
+                    <td class="px-3 py-2.5 text-[12px] text-slate-muted whitespace-nowrap">未公布</td>
+                    <td class="px-3 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-11-19</td>
+                  </tr>
+
+                  <tr data-nct="NCT05781920" data-phase="Phase I" data-status="Terminated" data-results="NO" class="trial-row hover:bg-lab-canvas cursor-pointer transition-colors duration-150 ease-out">
+                    <td class="px-3 py-2.5 font-mono text-[13px] text-deep-teal font-medium tabular-nums whitespace-nowrap">NCT05781920</td>
+                    <td class="px-3 py-2.5">
+                      <div class="text-[13px] font-medium text-slate-ink line-clamp-1">BPI-421286 in KRAS G12C-Mutant Advanced Solid Tumors</div>
+                      <div class="text-[12px] text-slate-muted">贝达药业 · KRAS G12C 晚期实体瘤</div>
+                    </td>
+                    <td class="px-3 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">Phase I</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-error-95 text-error-30 border border-error-90 text-[12px] font-medium">Terminated</span></td>
+                    <td class="px-3 py-2.5 text-right font-mono text-[13px] tabular-nums">18</td>
+                    <td class="px-3 py-2.5 text-[12px] text-slate-muted whitespace-nowrap">未公布</td>
+                    <td class="px-3 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-12-01</td>
+                  </tr>
+
+                  <tr data-nct="NCT05005234" data-phase="Phase II" data-status="Suspended" data-results="NO" class="trial-row hover:bg-lab-canvas cursor-pointer transition-colors duration-150 ease-out">
+                    <td class="px-3 py-2.5 font-mono text-[13px] text-deep-teal font-medium tabular-nums whitespace-nowrap">NCT05005234</td>
+                    <td class="px-3 py-2.5">
+                      <div class="text-[13px] font-medium text-slate-ink line-clamp-1">IBI351 + Cetuximab in KRAS G12C-Mutant Colorectal Cancer</div>
+                      <div class="text-[12px] text-slate-muted">信达生物 · 结直肠癌</div>
+                    </td>
+                    <td class="px-3 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">Phase II</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-warning-95 text-warning-30 border border-warning-90 text-[12px] font-medium">Suspended</span></td>
+                    <td class="px-3 py-2.5 text-right font-mono text-[13px] tabular-nums">92</td>
+                    <td class="px-3 py-2.5 text-[12px] text-slate-muted whitespace-nowrap">未公布</td>
+                    <td class="px-3 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-11-15</td>
+                  </tr>
+
+                  <tr data-nct="NCT05194982" data-phase="Phase III" data-status="Recruiting" data-results="NO" class="trial-row hover:bg-lab-canvas cursor-pointer transition-colors duration-150 ease-out">
+                    <td class="px-3 py-2.5 font-mono text-[13px] text-deep-teal font-medium tabular-nums whitespace-nowrap">NCT05194982</td>
+                    <td class="px-3 py-2.5">
+                      <div class="text-[13px] font-medium text-slate-ink line-clamp-1">BL-B01D1 (EGFR × HER3 Bispecific ADC) in Advanced NPC &amp; NSCLC</div>
+                      <div class="text-[12px] text-slate-muted">百利天恒 / BMS · 鼻咽癌 / EGFR 野生型 NSCLC</div>
+                    </td>
+                    <td class="px-3 py-2.5 text-[13px] text-slate-ink whitespace-nowrap">Phase III</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full bg-primary-99 text-primary-30 border border-primary-90 text-[12px] font-medium">Recruiting</span></td>
+                    <td class="px-3 py-2.5 text-right font-mono text-[13px] tabular-nums">450</td>
+                    <td class="px-3 py-2.5 text-[12px] text-slate-muted whitespace-nowrap">未公布</td>
+                    <td class="px-3 py-2.5 text-right text-[13px] text-slate-muted tabular-nums whitespace-nowrap">2026-11-19</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+
+        <!-- Right Single-Trial Detail Inspector -->
+        <aside class="w-full xl:w-[390px] 2xl:w-[430px] shrink-0 bg-panel-white border-t xl:border-t-0 xl:border-l border-hairline-border flex flex-col" aria-label="单试验全景详情面板">
+          <div class="p-4 lg:p-5 flex flex-col gap-5 overflow-y-auto">
+
+            <!-- Header -->
+            <header class="border-b border-hairline-border pb-4 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="det-nct" class="px-2 py-0.5 rounded bg-slate-ink text-on-deep-teal font-mono text-[12px] tabular-nums">NCT03529110</span>
+                  <span id="det-phase" class="px-2 py-0.5 rounded-full bg-primary-99 text-primary-30 border border-primary-90 text-[12px] font-medium">Phase III</span>
+                  <span id="det-status" class="px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container border border-primary-90 text-[12px] font-medium">Active, not recruiting</span>
+                </div>
+                <a id="det-ext-link" href="https://clinicaltrials.gov/study/NCT03529110" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[12px] font-medium text-deep-teal hover:underline">
+                  <span>ClinicalTrials.gov</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5" stroke-width="1.5"></i>
+                </a>
+              </div>
+              <h2 id="det-brief-title" class="text-[16px] leading-[24px] font-semibold text-slate-ink">DESTINY-Breast03: DS-8201a Versus T-DM1 for Previously Treated HER2+ Breast Cancer</h2>
+              <p id="det-official-title" class="text-[13px] text-slate-muted">A Phase 3, Multicenter, Randomized, Open-Label Study of Trastuzumab Deruxtecan vs Trastuzumab Emtansine in Subjects With HER2-Positive Unresectable and/or Metastatic Breast Cancer.</p>
+            </header>
+
+            <!-- 2x2 Meta Grid (No nested cards: single bordered grid with dividers) -->
+            <dl class="grid grid-cols-2 border border-hairline-border rounded-lg divide-x divide-y divide-hairline-border bg-lab-canvas">
+              <div class="p-3">
+                <dt class="text-[12px] text-slate-muted">主申办方</dt>
+                <dd id="det-sponsor" class="text-[13px] font-medium text-slate-ink mt-0.5">Daiichi Sankyo / AstraZeneca</dd>
+              </div>
+              <div class="p-3">
+                <dt class="text-[12px] text-slate-muted">入组人数</dt>
+                <dd id="det-enrollment" class="font-mono text-[13px] font-medium text-slate-ink mt-0.5 tabular-nums">524</dd>
+              </div>
+              <div class="p-3">
+                <dt class="text-[12px] text-slate-muted">主要完成日期</dt>
+                <dd id="det-completion" class="font-mono text-[13px] font-medium text-slate-ink mt-0.5 tabular-nums">2025-12-30</dd>
+              </div>
+              <div class="p-3">
+                <dt class="text-[12px] text-slate-muted">最近登记更新</dt>
+                <dd id="det-updated" class="font-mono text-[13px] font-medium text-slate-ink mt-0.5 tabular-nums">2026-11-18</dd>
+              </div>
+            </dl>
+
+            <!-- Linked Oncology Drugs -->
+            <section class="flex flex-col gap-2">
+              <h3 class="text-[14px] font-semibold text-slate-ink">关联抗癌药物</h3>
+              <div id="det-drugs" class="border border-hairline-border rounded-lg divide-y divide-hairline-border">
+                <a href="../drug_profile/code.html" class="flex items-center justify-between px-3 py-2.5 hover:bg-lab-canvas transition-colors duration-150 ease-out">
+                  <div>
+                    <div class="text-[13px] font-medium text-deep-teal">DS-8201 (Trastuzumab Deruxtecan)</div>
+                    <div class="text-[12px] text-slate-muted">ADC · 干预方案：DS-8201a 5.4 mg/kg Q3W</div>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-slate-muted" stroke-width="1.5"></i>
+                </a>
+                <a href="../drug_profile/code.html" class="flex items-center justify-between px-3 py-2.5 hover:bg-lab-canvas transition-colors duration-150 ease-out">
+                  <div>
+                    <div class="text-[13px] font-medium text-slate-ink">T-DM1 (Trastuzumab Emtansine)</div>
+                    <div class="text-[12px] text-slate-muted">ADC · 阳性对照：3.6 mg/kg Q3W</div>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-slate-muted" stroke-width="1.5"></i>
+                </a>
+              </div>
+            </section>
+
+            <!-- Field Changelog Timeline -->
+            <section class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold text-slate-ink">字段变更审计时间轴</h3>
+                <a href="../diff/code.html" class="text-[12px] font-medium text-deep-teal hover:underline">查看全局 Diff ↗</a>
+              </div>
+              <div id="det-changelog" class="flex flex-col gap-3 border-l-2 border-deep-teal pl-3 ml-1">
+                <div class="flex flex-col gap-1">
+                  <span class="font-mono text-[12px] text-slate-muted tabular-nums">2026-11-18 · resultsFirstPosted</span>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[12px] font-mono">
+                    <span class="px-1.5 py-0.5 rounded bg-error-95 text-error-30 line-through">None</span>
+                    <span class="text-slate-muted">→</span>
+                    <span class="px-1.5 py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-medium">Final OS HR 0.64 (39.9 vs 30.2m)</span>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <span class="font-mono text-[12px] text-slate-muted tabular-nums">2026-06-12 · enrollmentCount</span>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[12px] font-mono">
+                    <span class="px-1.5 py-0.5 rounded bg-error-95 text-error-30 line-through">500</span>
+                    <span class="text-slate-muted">→</span>
+                    <span class="px-1.5 py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-medium">524</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Linked Medical Literature -->
+            <section class="flex flex-col gap-2">
+              <h3 class="text-[14px] font-semibold text-slate-ink">关联医学文献与证据</h3>
+              <ul id="det-evidence" class="border border-hairline-border rounded-lg divide-y divide-hairline-border">
+                <li class="p-3">
+                  <div class="flex items-center justify-between text-[12px] text-slate-muted mb-1">
+                    <span>L2 顶刊文献 · The Lancet 2023</span>
+                    <span class="font-mono tabular-nums">PMID: 36495879</span>
+                  </div>
+                  <a href="../ai/code.html" class="text-[13px] font-medium text-deep-teal hover:underline">Trastuzumab deruxtecan versus trastuzumab emtansine in patients with HER2-positive metastatic breast cancer: updated results from DESTINY-Breast03</a>
+                </li>
+              </ul>
+            </section>
+
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      // Mobile nav drawer
+      const openBtn = document.getElementById('mobile-nav-open');
+      const closeBtn = document.getElementById('mobile-nav-close');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const backdrop = document.getElementById('mobile-nav-backdrop');
+      function setMobileNav(open) {
+        drawer.classList.toggle('hidden', !open);
+        drawer.classList.toggle('flex', open);
+        backdrop.classList.toggle('hidden', !open);
+      }
+      if (openBtn) openBtn.addEventListener('click', () => setMobileNav(true));
+      if (closeBtn) closeBtn.addEventListener('click', () => setMobileNav(false));
+      if (backdrop) backdrop.addEventListener('click', () => setMobileNav(false));
+
+      // Export feedback
+      const notice = document.getElementById('trials-notice');
+      const noticeText = document.getElementById('trials-notice-text');
+      document.getElementById('export-trials-btn').addEventListener('click', () => {
+        noticeText.textContent = '已按当前筛选条件生成临床试验追踪列表（oncology_trials.xlsx，共 7 条记录）。';
+        notice.classList.remove('hidden');
+      });
+      document.getElementById('trials-notice-close').addEventListener('click', () => notice.classList.add('hidden'));
+
+      // Detail dataset
+      const trialsMap = {
+        NCT03529110: {
+          phase: 'Phase III',
+          status: 'Active, not recruiting',
+          brief: 'DESTINY-Breast03: DS-8201a Versus T-DM1 for Previously Treated HER2+ Breast Cancer',
+          official: 'A Phase 3, Multicenter, Randomized, Open-Label Study of Trastuzumab Deruxtecan vs Trastuzumab Emtansine in Subjects With HER2-Positive Metastatic Breast Cancer.',
+          sponsor: 'Daiichi Sankyo / AstraZeneca',
+          enrollment: '524',
+          completion: '2025-12-30',
+          updated: '2026-11-18',
+          drugs: [
+            { name: 'DS-8201 (Trastuzumab Deruxtecan)', meta: 'ADC · 干预方案：5.4 mg/kg Q3W' },
+            { name: 'T-DM1 (Trastuzumab Emtansine)', meta: 'ADC · 阳性对照：3.6 mg/kg Q3W' }
+          ],
+          logs: [
+            { at: '2026-11-18 · resultsFirstPosted', oldV: 'None', newV: 'Final OS HR 0.64 (39.9 vs 30.2m)' },
+            { at: '2026-06-12 · enrollmentCount', oldV: '500', newV: '524' }
+          ],
+          ev: { meta: 'L2 顶刊文献 · The Lancet 2023', pmid: 'PMID: 36495879', title: 'Trastuzumab deruxtecan versus trastuzumab emtansine in HER2-positive mBC: updated results from DESTINY-Breast03' }
+        },
+        NCT05347134: {
+          phase: 'Phase III',
+          status: 'Recruiting',
+          brief: 'SKB264 (MK-2870) Versus Investigator Choice Chemotherapy in Recurrent/Metastatic TNBC',
+          official: 'A Randomized, Open-label, Multicenter Phase 3 Study of SKB264 Monotherapy vs Chemotherapy in Patients With Locally Recurrent or Metastatic Triple-Negative Breast Cancer.',
+          sponsor: '科伦博泰 / Merck Sharp & Dohme',
+          enrollment: '398',
+          completion: '2027-06-30',
+          updated: '2026-11-28',
+          drugs: [{ name: 'SKB264 (MK-2870)', meta: 'TROP2 ADC · 干预方案：5 mg/kg Q2W' }],
+          logs: [{ at: '2026-11-28 · enrollmentCount', oldV: '320', newV: '398' }],
+          ev: { meta: 'L4 学术会议 · ASCO 2024', pmid: 'Abstract #104', title: 'OptiTROP-Breast01: Sacituzumab tirumotecan (SKB264/MK-2870) vs chemotherapy in previously treated TNBC' }
+        },
+        NCT05499390: {
+          phase: 'Phase III',
+          status: 'Completed',
+          brief: 'HARMONi-2: AK112 vs Pembrolizumab as First-Line Therapy for PD-L1+ Advanced NSCLC',
+          official: 'A Randomized, Double-Blind, Phase 3 Study of Ivonescimab (AK112) vs Pembrolizumab in First-Line Treatment of Patients With Locally Advanced or Metastatic PD-L1-Positive NSCLC.',
+          sponsor: '康方生物 (Akeso Biopharma)',
+          enrollment: '398',
+          completion: '2026-10-15',
+          updated: '2026-11-24',
+          drugs: [{ name: 'AK112 (依沃西单抗)', meta: 'PD-1 / VEGF 双抗 · 20 mg/kg Q3W' }],
+          logs: [{ at: '2026-11-24 · hasResults', oldV: 'false', newV: 'true (mPFS 11.14 vs 5.82m, HR 0.51)' }],
+          ev: { meta: 'L2 顶刊文献 · WCLC / Lancet 2024', pmid: 'PMID: 39264120', title: 'Ivonescimab versus pembrolizumab for PD-L1-positive non-small-cell lung cancer (HARMONi-2)' }
+        },
+        NCT04818333: {
+          phase: 'Phase III',
+          status: 'Recruiting',
+          brief: 'SHR-A1811 in HER2-Mutant Advanced Non-Small Cell Lung Cancer',
+          official: 'A Multicenter Phase 3 Trial Evaluating SHR-A1811 Monotherapy in Patients With HER2-Activating Mutant Unresectable or Metastatic NSCLC.',
+          sponsor: '江苏恒瑞医药',
+          enrollment: '280',
+          completion: '2027-09-01',
+          updated: '2026-11-19',
+          drugs: [{ name: 'SHR-A1811', meta: 'HER2 ADC · 干预方案：4.8 mg/kg Q3W' }],
+          logs: [{ at: '2026-11-19 · phase', oldV: 'Phase II', newV: 'Phase III' }],
+          ev: { meta: 'L4 学术会议 · ESMO 2024', pmid: 'LBA 52', title: 'Efficacy and safety of SHR-A1811 in HER2-mutant NSCLC' }
+        },
+        NCT05781920: {
+          phase: 'Phase I',
+          status: 'Terminated',
+          brief: 'BPI-421286 in Patients With KRAS G12C-Mutant Advanced Solid Tumors',
+          official: 'A Phase I/II Study to Evaluate the Safety, Tolerability, PK and Efficacy of BPI-421286 in KRAS G12C-Mutated Solid Tumors.',
+          sponsor: '贝达药业 (Betta Pharmaceuticals)',
+          enrollment: '18',
+          completion: '2026-12-01',
+          updated: '2026-12-01',
+          drugs: [{ name: 'BPI-421286', meta: 'KRAS G12C 小分子抑制剂' }],
+          logs: [{ at: '2026-12-01 · overallStatus', oldV: 'Recruiting', newV: 'Terminated (Strategic prioritization)' }],
+          ev: { meta: 'L2 临床注册 · ClinicalTrials.gov', pmid: 'NCT05781920', title: 'Registry status update: Terminated at actual enrollment 18' }
+        },
+        NCT05005234: {
+          phase: 'Phase II',
+          status: 'Suspended',
+          brief: 'IBI351 Combined With Cetuximab in KRAS G12C-Mutant Metastatic Colorectal Cancer',
+          official: 'An Open-Label Phase II Study of Fulzerasib (IBI351) Plus Cetuximab in Patients With Advanced KRAS G12C-Mutant CRC.',
+          sponsor: '信达生物 (Innovent Biologics)',
+          enrollment: '92',
+          completion: '2027-03-01',
+          updated: '2026-11-15',
+          drugs: [{ name: 'IBI351 (Fulzerasib)', meta: 'KRAS G12C 小分子抑制剂' }],
+          logs: [{ at: '2026-11-15 · overallStatus', oldV: 'Recruiting', newV: 'Suspended (DSMB hepatic review)' }],
+          ev: { meta: 'L2 顶刊文献 · JCO 2024', pmid: 'PMID: 38912450', title: 'Safety and preliminary efficacy of IBI351 plus cetuximab in KRAS G12C CRC' }
+        },
+        NCT05194982: {
+          phase: 'Phase III',
+          status: 'Recruiting',
+          brief: 'BL-B01D1 (EGFR × HER3 Bispecific ADC) in Locally Advanced or Metastatic NPC and NSCLC',
+          official: 'A Global Phase 3 Study of Izalontamab Brengitecan (BL-B01D1) in Patients With Recurrent/Metastatic Nasopharyngeal Carcinoma or Wild-Type EGFR NSCLC.',
+          sponsor: '百利天恒 / Bristol Myers Squibb',
+          enrollment: '450',
+          completion: '2028-02-01',
+          updated: '2026-11-19',
+          drugs: [{ name: 'BL-B01D1', meta: 'EGFR × HER3 双抗 ADC' }],
+          logs: [{ at: '2026-11-19 · locations', oldV: 'China only', newV: 'Global Multi-Regional (US/EU/CN)' }],
+          ev: { meta: 'L2 顶刊文献 · Lancet Oncology 2024', pmid: 'PMID: 38823411', title: 'BL-B01D1, a first-in-class EGFRxHER3 bispecific antibody-drug conjugate' }
+        }
+      };
+
+      const rows = document.querySelectorAll('.trial-row');
+      function selectTrial(nct) {
+        const d = trialsMap[nct];
+        if (!d) return;
+        rows.forEach((r) => {
+          const active = r.getAttribute('data-nct') === nct;
+          r.setAttribute('aria-selected', active ? 'true' : 'false');
+          r.classList.toggle('bg-light-primary-container', active);
+        });
+        document.getElementById('det-nct').textContent = nct;
+        document.getElementById('det-phase').textContent = d.phase;
+        document.getElementById('det-status').textContent = d.status;
+        document.getElementById('det-ext-link').href = `https://clinicaltrials.gov/study/${nct}`;
+        document.getElementById('det-brief-title').textContent = d.brief;
+        document.getElementById('det-official-title').textContent = d.official;
+        document.getElementById('det-sponsor').textContent = d.sponsor;
+        document.getElementById('det-enrollment').textContent = d.enrollment;
+        document.getElementById('det-completion').textContent = d.completion;
+        document.getElementById('det-updated').textContent = d.updated;
+
+        document.getElementById('det-drugs').innerHTML = d.drugs.map((dr) => `
+          <a href="../drug_profile/code.html" class="flex items-center justify-between px-3 py-2.5 hover:bg-lab-canvas transition-colors duration-150 ease-out">
+            <div>
+              <div class="text-[13px] font-medium text-deep-teal">${dr.name}</div>
+              <div class="text-[12px] text-slate-muted">${dr.meta}</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-muted" stroke-width="1.5"></i>
+          </a>
+        `).join('');
+
+        document.getElementById('det-changelog').innerHTML = d.logs.map((lg) => `
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-[12px] text-slate-muted tabular-nums">${lg.at}</span>
+            <div class="flex flex-wrap items-center gap-1.5 text-[12px] font-mono">
+              <span class="px-1.5 py-0.5 rounded bg-error-95 text-error-30 line-through">${lg.oldV}</span>
+              <span class="text-slate-muted">→</span>
+              <span class="px-1.5 py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-medium">${lg.newV}</span>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('det-evidence').innerHTML = `
+          <li class="p-3">
+            <div class="flex items-center justify-between text-[12px] text-slate-muted mb-1">
+              <span>${d.ev.meta}</span>
+              <span class="font-mono tabular-nums">${d.ev.pmid}</span>
+            </div>
+            <a href="../ai/code.html" class="text-[13px] font-medium text-deep-teal hover:underline">${d.ev.title}</a>
+          </li>
+        `;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      rows.forEach((row) => {
+        row.addEventListener('click', () => selectTrial(row.getAttribute('data-nct')));
+      });
+
+      // Filters
+      const searchInput = document.getElementById('trial-search');
+      const phaseSel = document.getElementById('phase-filter');
+      const statusSel = document.getElementById('status-filter');
+      const resBtns = document.querySelectorAll('.res-btn');
+      const countEl = document.getElementById('trials-count');
+      let resFilter = 'ALL';
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        const ph = phaseSel.value;
+        const st = statusSel.value;
+        let visible = 0;
+
+        rows.forEach((row) => {
+          const text = row.textContent.toLowerCase();
+          const okQ = !q || text.includes(q);
+          const okPh = ph === 'ALL' || row.getAttribute('data-phase') === ph;
+          const okSt = st === 'ALL' || row.getAttribute('data-status') === st;
+          const okRes = resFilter === 'ALL' || row.getAttribute('data-results') === resFilter;
+          const show = okQ && okPh && okSt && okRes;
+          row.classList.toggle('hidden', !show);
+          if (show) visible += 1;
+        });
+        countEl.textContent = `显示 ${visible} 项试验`;
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+      phaseSel.addEventListener('change', applyFilters);
+      statusSel.addEventListener('change', applyFilters);
+      resBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          resFilter = btn.getAttribute('data-results');
+          resBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-panel-white', active);
+            b.classList.toggle('text-slate-ink', active);
+            b.classList.toggle('border', active);
+            b.classList.toggle('border-hairline-border', active);
+            b.classList.toggle('text-slate-muted', !active);
+          });
+          applyFilters();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

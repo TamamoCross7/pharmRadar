@@ -1,0 +1,53 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Query, status
+
+from src.database import DbDep
+from src.exceptions import ErrorResponse
+from src.portal import service as portal_service
+from src.trials import service as trial_service
+from src.trials.dependencies import ValidTrialDep
+from src.trials.schemas import TrialDetail, TrialListResponse, TrialSummary
+
+router = APIRouter(prefix="/api/v1/trials", tags=["trials"])
+
+
+@router.get(
+    "",
+    summary="List clinical trials",
+    description="Search and filter oncology clinical trials stored in the registry database.",
+)
+async def list_trials_endpoint(
+    db: DbDep,
+    q: Annotated[str | None, Query(max_length=128)] = None,
+    phase: Annotated[str | None, Query(max_length=64)] = None,
+    overall_status: Annotated[str | None, Query(max_length=64)] = None,
+    has_results: Annotated[bool | None, Query()] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> TrialListResponse:
+    total, items = await portal_service.search_trials_portal(
+        db,
+        q=q,
+        phase=phase,
+        overall_status=overall_status,
+        has_results=has_results,
+        limit=limit,
+        offset=offset,
+    )
+    return TrialListResponse(
+        total=total,
+        items=[TrialSummary.model_validate(item) for item in items],
+    )
+
+
+@router.get(
+    "/{nct_id}",
+    summary="Get clinical trial detail by NCT ID",
+    description="Returns trial metadata, linked drugs, field changelogs, and linked literature.",
+    responses={
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse, "description": "Trial not found"},
+    },
+)
+async def get_trial_detail_endpoint(trial: ValidTrialDep, db: DbDep) -> TrialDetail:
+    return await trial_service.get_trial_detail(db, trial)

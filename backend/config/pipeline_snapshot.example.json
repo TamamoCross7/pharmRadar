@@ -1,0 +1,40 @@
+{
+  "company_code": "innovent",
+  "company_name": "Innovent Biologics",
+  "period": "2026Q1",
+  "as_of_date": "2026-03-31",
+  "source_url": "https://investor.innoventbio.com/",
+  "source_title": "Innovent Biologics 2025 Annual Results & Q1 2026 Oncology Pipeline Snapshot",
+  "assets": [
+    {
+      "drug_name": "IBI363",
+      "aliases": ["PD-1/IL-2alpha-bias"],
+      "target": "PD-1 / IL-2R",
+      "indication": "Colorectal Cancer / NSCLC / Melanoma",
+      "phase": "PHASE3",
+      "status": "ACTIVE",
+      "nct_ids": [],
+      "notes": "Pivotal global Phase 3 initiation disclosed in corporate presentation"
+    },
+    {
+      "drug_name": "IBI343",
+      "aliases": ["CLDN18.2 ADC"],
+      "target": "CLDN18.2",
+      "indication": "Gastric Cancer / PDAC",
+      "phase": "PHASE3",
+      "status": "ACTIVE",
+      "nct_ids": [],
+      "notes": "Phase 3 gastric cancer ongoing"
+    },
+    {
+      "drug_name": "IBI110",
+      "aliases": ["Anti-LAG-3"],
+      "target": "LAG-3",
+      "indication": "Solid Tumors",
+      "phase": "PHASE2",
+      "status": "DISCONTINUED",
+      "nct_ids": [],
+      "notes": "Example deprioritized program for quarterly pipeline reconciliation"
+    }
+  ]
+}
