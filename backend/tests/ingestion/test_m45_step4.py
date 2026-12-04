@@ -36,7 +36,7 @@ def test_get_hkex_targets_from_default_watchlist() -> None:
     entries = load_pharma_watchlist(DEFAULT_WATCHLIST_PATH)
     targets = get_hkex_targets(entries)
     codes = {entry.code for entry in targets}
-    assert codes == {"beigene", "hengrui", "innovent", "akeso", "kelun_biotech"}
+    assert codes == {"beigene", "hengrui", "innovent", "akeso", "kelun_biotech", "xtalpi"}
 
     filtered = get_hkex_targets(entries, codes=["innovent", "kelun_biotech"], priorities=["P0"])
     assert [entry.code for entry in filtered] == ["innovent", "kelun_biotech"]

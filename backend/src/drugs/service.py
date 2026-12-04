@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.approvals import models as approval_models
 from src.drugs.constants import EntityType
-from src.drugs.models import Drug, DrugTarget, EntityAlias, Target
+from src.drugs.models import Drug, DrugOrganization, DrugTarget, EntityAlias, Organization, Target
 from src.drugs.schemas import (
     DrugAliasOut,
     DrugApprovalOut,
@@ -171,6 +171,19 @@ async def get_drug_profile(session: AsyncSession, drug: Drug) -> DrugDetail:
     ).scalars()
     evidence_docs = [LinkedEvidenceOut.model_validate(d) for d in doc_rows]
 
+    has_ai_org = (
+        await session.execute(
+            select(DrugOrganization.id)
+            .join(Organization, Organization.id == DrugOrganization.organization_id)
+            .where(DrugOrganization.drug_id == drug.id, Organization.org_type == "AI_BIOTECH")
+            .limit(1)
+        )
+    ).scalar_one_or_none() is not None
+    is_ai_pharma = drug.is_ai_pharma or has_ai_org
+    ai_tags = list(drug.ai_tags)
+    if is_ai_pharma and "ai_pharma" not in ai_tags:
+        ai_tags.insert(0, "ai_pharma")
+
     base_data: dict[str, Any] = {
         "id": drug.id,
         "canonical_name": drug.canonical_name,
@@ -181,6 +194,8 @@ async def get_drug_profile(session: AsyncSession, drug: Drug) -> DrugDetail:
         "fda_unii": drug.fda_unii,
         "pubchem_cid": drug.pubchem_cid,
         "review_status": drug.review_status,
+        "is_ai_pharma": is_ai_pharma,
+        "ai_tags": ai_tags,
         "description": drug.description,
         "extra_meta": drug.extra_meta,
         "created_at": drug.created_at,

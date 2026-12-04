@@ -11,8 +11,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.drugs.constants import EntityType, ReviewStatus
-from src.drugs.models import EntityAlias
+from src.drugs.models import EntityAlias, Organization
 from src.intelligence import extractor as llm_extractor
+from src.intelligence.ai_pharma import classify_ai_pharma_signal
 from src.intelligence.config import IntelligenceSettings, intelligence_settings
 from src.intelligence.constants import DocType, EventSeverity, EventType, EvidenceTier
 from src.intelligence.models import DocEntityLink, EvidenceDoc, RdEvent
@@ -198,6 +199,22 @@ async def import_manual_article(
     severity = EventSeverity.P2
     endpoints_to_add: list[llm_extractor.ExtractedEndpoint] = []
 
+    is_ai_org = False
+    if organization_id is not None:
+        org_type = (
+            await session.execute(
+                select(Organization.org_type).where(Organization.id == organization_id)
+            )
+        ).scalar_one_or_none()
+        is_ai_org = org_type == "AI_BIOTECH"
+
+    is_ai_pharma, ai_tags, suggested_event_type = classify_ai_pharma_signal(
+        clean_title,
+        clean_body,
+        is_ai_org=is_ai_org,
+    )
+    event_type = suggested_event_type or EventType.DISCOVERY
+
     cfg = llm_settings or intelligence_settings
     if use_llm and client is not None and cfg.is_configured:
         analysis = await llm_extractor.analyze_text_with_llm(
@@ -210,6 +227,21 @@ async def import_manual_article(
         zh_summary = analysis.zh_summary
         severity = analysis.severity
         endpoints_to_add = analysis.endpoints
+        if analysis.is_ai_pharma:
+            is_ai_pharma = True
+        for tag in analysis.ai_tags:
+            if tag not in ai_tags:
+                ai_tags.append(tag)
+        if is_ai_pharma and "ai_pharma" not in ai_tags:
+            ai_tags.insert(0, "ai_pharma")
+        if analysis.event_type is not None:
+            event_type = analysis.event_type
+    elif is_ai_pharma and suggested_event_type == EventType.BD_DEAL:
+        severity = EventSeverity.P1
+
+    ai_meta: dict[str, object] | None = (
+        {"is_ai_pharma": True, "ai_tags": ai_tags} if is_ai_pharma else None
+    )
 
     pub_dt = published_at or utc_now()
     doc = EvidenceDoc(
@@ -224,6 +256,7 @@ async def import_manual_article(
         url=url.strip()[:512] if url and url.strip() else None,
         evidence_tier=evidence_tier,
         is_preprint=False,
+        extra_meta=ai_meta,
     )
     session.add(doc)
     await session.flush()
@@ -320,7 +353,7 @@ async def import_manual_article(
     if existing_fp is None:
         session.add(
             RdEvent(
-                event_type=EventType.DISCOVERY,
+                event_type=event_type,
                 severity=severity,
                 title=clean_title,
                 zh_title=zh_title,
@@ -333,6 +366,7 @@ async def import_manual_article(
                 source_url=doc.url,
                 fingerprint=fp,
                 review_status=ReviewStatus.AUTO,
+                extra_meta=dict(ai_meta) if ai_meta is not None else None,
             )
         )
         event_created = True

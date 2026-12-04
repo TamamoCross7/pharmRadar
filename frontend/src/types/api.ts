@@ -75,6 +75,8 @@ export const DrugSummarySchema = z.object({
   fda_unii: z.string().nullable().optional(),
   pubchem_cid: z.string().nullable().optional(),
   review_status: z.string(),
+  is_ai_pharma: z.boolean().default(false),
+  ai_tags: z.array(z.string()).default([]),
   updated_at: z.string(),
   trial_count: z.number().default(0),
   targets: z.array(z.string()).default([]),
@@ -192,6 +194,8 @@ export const RdEventSummarySchema = z.object({
   evidence_tier: z.string(),
   source_url: z.string().nullable().optional(),
   review_status: z.string(),
+  is_ai_pharma: z.boolean().default(false),
+  ai_tags: z.array(z.string()).default([]),
   updated_at: z.string(),
 });
 export type RdEventSummary = z.infer<typeof RdEventSummarySchema>;

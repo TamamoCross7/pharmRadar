@@ -37,6 +37,31 @@ async def _count_subquery(session: AsyncSession, stmt: Any) -> int:
     return int((await session.execute(count_stmt)).scalar_one())
 
 
+def _ai_org_drug_subquery() -> Any:
+    return (
+        select(drug_models.DrugOrganization.drug_id)
+        .join(
+            drug_models.Organization,
+            drug_models.Organization.id == drug_models.DrugOrganization.organization_id,
+        )
+        .where(drug_models.Organization.org_type == "AI_BIOTECH")
+    )
+
+
+def _ai_doc_subquery() -> Any:
+    return (
+        select(intelligence_models.DocEntityLink.doc_id)
+        .join(
+            drug_models.Organization,
+            drug_models.Organization.id == intelligence_models.DocEntityLink.entity_id,
+        )
+        .where(
+            intelligence_models.DocEntityLink.entity_type == EntityType.ORGANIZATION,
+            drug_models.Organization.org_type == "AI_BIOTECH",
+        )
+    )
+
+
 async def get_dashboard_stats(session: AsyncSession) -> dict[str, Any]:
     """Compute global oncology dashboard metrics and chart series via SQL aggregation."""
     cache_key = str(session.bind.url) if session.bind is not None else "default"
@@ -200,6 +225,7 @@ async def search_drugs_portal(
     phase: str | None = None,
     target_symbol: str | None = None,
     review_status: str | None = None,
+    ai_pharma_only: bool = False,
     limit: int = 30,
     offset: int = 0,
 ) -> tuple[int, list[dict[str, Any]]]:
@@ -246,6 +272,12 @@ async def search_drugs_portal(
         stmt = stmt.where(drug_models.Drug.highest_phase == phase)
     if review_status:
         stmt = stmt.where(drug_models.Drug.review_status == review_status)
+    ai_org_drug_subq = _ai_org_drug_subquery()
+    if ai_pharma_only:
+        stmt = stmt.where(
+            drug_models.Drug.extra_meta["is_ai_pharma"].as_boolean().is_(True)
+            | drug_models.Drug.id.in_(ai_org_drug_subq)
+        )
     if target_symbol and target_symbol.strip():
         stmt = (
             stmt.join(
@@ -287,6 +319,7 @@ async def search_drugs_portal(
 
     page_drug_ids = [drug.id for drug, _ in rows]
     targets_by_drug: dict[int, list[str]] = {did: [] for did in page_drug_ids}
+    ai_org_drug_ids: set[int] = set()
     if page_drug_ids:
         t_rows = (
             await session.execute(
@@ -302,14 +335,29 @@ async def search_drugs_portal(
         for did, symbol in t_rows:
             targets_by_drug[did].append(symbol)
 
-    items = [
-        {
-            "drug": drug,
-            "trial_count": int(cnt),
-            "targets": targets_by_drug.get(drug.id, []),
-        }
-        for drug, cnt in rows
-    ]
+        ai_org_drug_ids = set(
+            (
+                await session.execute(
+                    ai_org_drug_subq.where(drug_models.DrugOrganization.drug_id.in_(page_drug_ids))
+                )
+            ).scalars()
+        )
+
+    items = []
+    for drug, cnt in rows:
+        is_ai = drug.is_ai_pharma or (drug.id in ai_org_drug_ids)
+        tags = list(drug.ai_tags)
+        if is_ai and "ai_pharma" not in tags:
+            tags.insert(0, "ai_pharma")
+        items.append(
+            {
+                "drug": drug,
+                "trial_count": int(cnt),
+                "targets": targets_by_drug.get(drug.id, []),
+                "is_ai_pharma": is_ai,
+                "ai_tags": tags,
+            }
+        )
     return total, items
 
 
@@ -386,6 +434,7 @@ async def list_radar_events_portal(
     severity: str | None = None,
     evidence_tier: str | None = None,
     risk_only: bool = False,
+    ai_pharma_only: bool = False,
     q: str | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
@@ -402,6 +451,19 @@ async def list_radar_events_portal(
         )
     elif event_type:
         stmt = stmt.where(intelligence_models.RdEvent.event_type == event_type)
+
+    if ai_pharma_only:
+        ai_org_drug_subq = _ai_org_drug_subquery()
+        ai_drug_subq = select(drug_models.Drug.id).where(
+            drug_models.Drug.extra_meta["is_ai_pharma"].as_boolean().is_(True)
+            | drug_models.Drug.id.in_(ai_org_drug_subq)
+        )
+        ai_doc_subq = _ai_doc_subquery()
+        stmt = stmt.where(
+            intelligence_models.RdEvent.extra_meta["is_ai_pharma"].as_boolean().is_(True)
+            | intelligence_models.RdEvent.drug_id.in_(ai_drug_subq)
+            | intelligence_models.RdEvent.evidence_doc_id.in_(ai_doc_subq)
+        )
 
     if severity:
         stmt = stmt.where(intelligence_models.RdEvent.severity == severity)
@@ -433,6 +495,52 @@ async def list_radar_events_portal(
         ).scalars()
     )
     return total, items
+
+
+async def get_ai_pharma_event_ids(
+    session: AsyncSession,
+    events: list[intelligence_models.RdEvent],
+) -> set[int]:
+    """Identify which events in a page are AI Pharma via meta, linked drug, or AI org doc."""
+    matched_ids = {ev.id for ev in events if ev.is_ai_pharma}
+    remaining = [ev for ev in events if ev.id not in matched_ids]
+    if not remaining:
+        return matched_ids
+
+    drug_ids = {ev.drug_id for ev in remaining if ev.drug_id is not None}
+    doc_ids = {ev.evidence_doc_id for ev in remaining if ev.evidence_doc_id is not None}
+
+    ai_drug_ids: set[int] = set()
+    if drug_ids:
+        ai_org_drug_subq = _ai_org_drug_subquery()
+        ai_drug_ids = set(
+            (
+                await session.execute(
+                    select(drug_models.Drug.id).where(
+                        drug_models.Drug.id.in_(drug_ids),
+                        drug_models.Drug.extra_meta["is_ai_pharma"].as_boolean().is_(True)
+                        | drug_models.Drug.id.in_(ai_org_drug_subq),
+                    )
+                )
+            ).scalars()
+        )
+
+    ai_doc_ids: set[int] = set()
+    if doc_ids:
+        ai_doc_ids = set(
+            (
+                await session.execute(
+                    _ai_doc_subquery().where(
+                        intelligence_models.DocEntityLink.doc_id.in_(doc_ids)
+                    )
+                )
+            ).scalars()
+        )
+
+    for ev in remaining:
+        if (ev.drug_id in ai_drug_ids) or (ev.evidence_doc_id in ai_doc_ids):
+            matched_ids.add(ev.id)
+    return matched_ids
 
 
 async def list_evidence_portal(

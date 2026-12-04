@@ -55,10 +55,25 @@ def test_default_watchlist_contains_global_and_asian_leaders() -> None:
     assert "0001682852" in sec_targets
 
     hkex_codes = {entry.code for entry, _ in get_rss_targets(entries, markets=["HKEX"])}
-    assert hkex_codes == {"innovent", "akeso", "kelun_biotech", "beigene", "hengrui"}
+    assert hkex_codes == {"innovent", "akeso", "kelun_biotech", "beigene", "hengrui", "xtalpi"}
 
     p1_codes = {entry.code for entry, _ in get_rss_targets(entries, priorities=["P1"])}
     assert p1_codes == {"revolution_medicines", "legend_biotech", "summit_therapeutics"}
+
+    ai_codes = {entry.code for entry, _ in get_rss_targets(entries, tags=["ai_pharma"])}
+    expected_ai_codes = {
+        "recursion",
+        "relay_therapeutics",
+        "schrodinger",
+        "absci",
+        "abcellera",
+        "insilico_medicine",
+        "xtalpi",
+    }
+    assert ai_codes == expected_ai_codes
+    for code in expected_ai_codes:
+        assert by_code[code].org_type == "AI_BIOTECH"
+        assert "ai_pharma" in by_code[code].tags
 
     selected = get_rss_targets(entries, codes=["roche", "daiichi_sankyo"])
     assert {entry.code for entry, _ in selected} == {"roche", "daiichi_sankyo"}
@@ -68,7 +83,7 @@ async def test_upsert_watchlist_organizations_idempotent(
     session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
     entries = load_pharma_watchlist(DEFAULT_WATCHLIST_PATH)
-    subset = [e for e in entries if e.code in {"eli_lilly", "roche", "innovent"}]
+    subset = [e for e in entries if e.code in {"eli_lilly", "roche", "innovent", "recursion"}]
 
     async with session_factory() as session:
         session.add(Organization(name="Roche", org_type="PHARMA"))
@@ -77,7 +92,7 @@ async def test_upsert_watchlist_organizations_idempotent(
     async with session_factory() as session:
         mapping1 = await upsert_watchlist_organizations(session, subset)
         await session.commit()
-        assert set(mapping1.keys()) == {"eli_lilly", "roche", "innovent"}
+        assert set(mapping1.keys()) == {"eli_lilly", "roche", "innovent", "recursion"}
 
         mapping2 = await upsert_watchlist_organizations(session, subset)
         await session.commit()
@@ -86,11 +101,14 @@ async def test_upsert_watchlist_organizations_idempotent(
         total_orgs = (
             await session.execute(select(func.count()).select_from(Organization))
         ).scalar()
-        assert total_orgs == 3
+        assert total_orgs == 4
         roche = await session.get(Organization, mapping1["roche"])
         assert roche is not None
         assert roche.zh_name == "罗氏"
         assert roche.country == "CH"
+        recursion = await session.get(Organization, mapping1["recursion"])
+        assert recursion is not None
+        assert recursion.org_type == "AI_BIOTECH"
 
 
 async def test_sec_edgar_watchlist_with_annual_forms(

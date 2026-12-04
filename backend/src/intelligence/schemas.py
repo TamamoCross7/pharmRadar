@@ -1,5 +1,7 @@
 from datetime import date, datetime
 
+from pydantic import Field
+
 from src.models import CustomModel
 
 
@@ -19,6 +21,8 @@ class RdEventSummary(CustomModel):
     evidence_tier: str
     source_url: str | None = None
     review_status: str
+    is_ai_pharma: bool = False
+    ai_tags: list[str] = Field(default_factory=list)
     updated_at: datetime
 
 

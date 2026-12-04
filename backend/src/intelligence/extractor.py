@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from src.exceptions import BadRequestException
 from src.ingestion.config import ingestion_settings
 from src.intelligence.config import IntelligenceSettings, intelligence_settings
-from src.intelligence.constants import EventSeverity
+from src.intelligence.constants import EventSeverity, EventType
 from src.intelligence.models import RdEvent
 from src.models import CustomModel, utc_now
 from src.trials.constants import EndpointType
@@ -28,11 +28,17 @@ _SYSTEM_PROMPT = (
     '{"zh_title": "一句话中文核心标题(<=40字)", '
     '"zh_summary": "中文要点研判摘要(<=160字，保留关键数据)", '
     '"severity": "P0|P1|P2", '
+    '"event_type": '
+    '"APPROVAL|PHASE_ADVANCE|RESULT_READOUT|TRIAL_TERMINATED|SAFETY_HOLD|BD_DEAL|DISCOVERY|null", '
+    '"is_ai_pharma": false, '
+    '"ai_tags": ["ai_pharma", "ai_bd_deal", "ai_drug_design"], '
     '"endpoints": [{"endpoint_type": "OS|PFS|ORR|DOR|CR|TRAE|OTHER", '
     '"endpoint_title": "终点名称", "metric_value": "数值如 18.5 或 45%", '
     '"unit": "单位如 months 或 %", "hazard_ratio": "如 0.68 或 null", '
     '"p_value": "如 <0.001 或 null", "arm_group": "组别或 null", '
     '"population_desc": "人群描述或 null"}]}\n'
+    "如文本涉及 AI 制药/AI 辅助药物发现/生成式蛋白设计，"
+    "设 is_ai_pharma=true 并填写匹配的 ai_tags（否则为 []）。"
     "如文本中没有明确临床终点数值，endpoints 返回空数组 []。"
 )
 
@@ -56,6 +62,9 @@ class LlmEventAnalysis(CustomModel):
     zh_title: str = Field(min_length=1, max_length=300)
     zh_summary: str = Field(min_length=1, max_length=2000)
     severity: EventSeverity = EventSeverity.P2
+    event_type: EventType | None = None
+    is_ai_pharma: bool = False
+    ai_tags: list[str] = []
     endpoints: list[ExtractedEndpoint] = []
 
 
@@ -203,9 +212,20 @@ async def run_llm_event_enrichment(
             ev.zh_title = analysis.zh_title[:300]
             ev.zh_summary = analysis.zh_summary[:2000]
             ev.severity = analysis.severity
+            if analysis.event_type is not None:
+                ev.event_type = analysis.event_type
             meta = dict(ev.extra_meta or {})
             meta["llm_processed_at"] = processed_ts
             meta["llm_model"] = cfg.model
+            merged_is_ai = bool(meta.get("is_ai_pharma")) or analysis.is_ai_pharma
+            if merged_is_ai:
+                meta["is_ai_pharma"] = True
+            existing_tags = [str(t) for t in (meta.get("ai_tags") or []) if t]
+            merged_tags = list(dict.fromkeys([*existing_tags, *analysis.ai_tags]))
+            if merged_is_ai and "ai_pharma" not in merged_tags:
+                merged_tags.insert(0, "ai_pharma")
+            if merged_tags:
+                meta["ai_tags"] = merged_tags
             ev.extra_meta = meta
             processed_cnt += 1
 

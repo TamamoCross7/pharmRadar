@@ -97,4 +97,119 @@ describe('Workbench routing', () => {
     expect(screen.getByRole('heading', { name: '医学证据研判与结构化终点' })).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
+
+  it('toggles AI 制药 filter and renders AI badges on RadarPage and DrugsPage', async () => {
+    const fetchMock = vi.fn().mockImplementation(async (input: string | URL) => {
+      const url = String(input);
+      if (url.includes('/api/v1/intelligence/events')) {
+        return {
+          ok: true,
+          json: async () => ({
+            total: 1,
+            items: [
+              {
+                id: 11,
+                event_type: 'BD_DEAL',
+                severity: 'P1',
+                title: 'Recursion AI Deal',
+                zh_title: 'Recursion 达成 AI 肿瘤合作',
+                zh_summary: '测试 AI 制药摘要',
+                event_date: '2026-12-01',
+                drug_id: 21,
+                clinical_trial_id: null,
+                evidence_doc_id: null,
+                evidence_tier: 'L3',
+                source_url: null,
+                review_status: 'AUTO',
+                is_ai_pharma: true,
+                ai_tags: ['ai_pharma', 'ai_bd_deal'],
+                updated_at: '2026-12-01T00:00:00Z',
+              },
+            ],
+          }),
+        };
+      }
+      if (url.includes('/api/v1/drugs/21')) {
+        return {
+          ok: true,
+          json: async () => ({
+            id: 21,
+            canonical_name: 'ISM-AI-001',
+            inn_name: null,
+            modality: 'SMALL_MOLECULE',
+            highest_phase: 'PHASE2',
+            chembl_id: null,
+            fda_unii: null,
+            pubchem_cid: null,
+            review_status: 'VERIFIED',
+            is_ai_pharma: true,
+            ai_tags: ['ai_pharma'],
+            updated_at: '2026-12-01T00:00:00Z',
+            trial_count: 1,
+            description: null,
+            extra_meta: null,
+            created_at: '2026-12-01T00:00:00Z',
+            targets: [],
+            aliases: [],
+            approvals: [],
+            trials: [],
+            evidence_docs: [],
+          }),
+        };
+      }
+      if (url.includes('/api/v1/drugs')) {
+        return {
+          ok: true,
+          json: async () => ({
+            total: 1,
+            items: [
+              {
+                id: 21,
+                canonical_name: 'ISM-AI-001',
+                inn_name: null,
+                modality: 'SMALL_MOLECULE',
+                highest_phase: 'PHASE2',
+                chembl_id: null,
+                fda_unii: null,
+                pubchem_cid: null,
+                review_status: 'VERIFIED',
+                is_ai_pharma: true,
+                ai_tags: ['ai_pharma'],
+                updated_at: '2026-12-01T00:00:00Z',
+                trial_count: 1,
+                targets: ['KAT6A'],
+              },
+            ],
+          }),
+        };
+      }
+      return { ok: true, json: async () => ({ status: 'ok', database: 'ok', environment: 'local' }) };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderWithRoute('/radar');
+    const radarAiBtn = screen.getByRole('button', { name: 'AI 制药' });
+    fireEvent.click(radarAiBtn);
+    expect((await screen.findAllByText('Recursion 达成 AI 肿瘤合作')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('AI 制药').length).toBeGreaterThan(1);
+    expect(screen.getAllByText('AI BD').length).toBeGreaterThan(0);
+    expect(
+      fetchMock.mock.calls.some(([callUrl]) =>
+        String(callUrl).includes('/api/v1/intelligence/events') &&
+        String(callUrl).includes('ai_pharma_only=true'),
+      ),
+    ).toBe(true);
+
+    renderWithRoute('/drugs');
+    const drugsAiBtn = screen.getByRole('button', { name: '仅 AI 制药' });
+    fireEvent.click(drugsAiBtn);
+    expect((await screen.findAllByText('ISM-AI-001')).length).toBeGreaterThan(0);
+    expect(
+      fetchMock.mock.calls.some(([callUrl]) =>
+        String(callUrl).includes('/api/v1/drugs') &&
+        String(callUrl).includes('ai_pharma_only=true'),
+      ),
+    ).toBe(true);
+    vi.unstubAllGlobals();
+  });
 });

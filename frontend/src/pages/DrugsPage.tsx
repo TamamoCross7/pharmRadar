@@ -20,6 +20,7 @@ export function DrugsPage() {
   const [phaseFilter, setPhaseFilter] = useState(searchParams.get('phase') ?? '');
   const [modalityFilter, setModalityFilter] = useState(searchParams.get('modality') ?? '');
   const [targetFilter, setTargetFilter] = useState(searchParams.get('target') ?? '');
+  const [aiPharmaOnly, setAiPharmaOnly] = useState(searchParams.get('ai_pharma_only') === 'true');
   const [density, setDensity] = useState<'compact' | 'standard'>('compact');
   const [selectedDrugId, setSelectedDrugId] = useState<number | null>(null);
 
@@ -27,6 +28,9 @@ export function DrugsPage() {
     setTargetFilter(searchParams.get('target') ?? '');
     if (searchParams.get('modality')) setModalityFilter(searchParams.get('modality') ?? '');
     if (searchParams.get('phase')) setPhaseFilter(searchParams.get('phase') ?? '');
+    if (searchParams.get('ai_pharma_only')) {
+      setAiPharmaOnly(searchParams.get('ai_pharma_only') === 'true');
+    }
   }, [searchParams]);
 
   useEffect(() => {
@@ -42,6 +46,7 @@ export function DrugsPage() {
     modality: modalityFilter || undefined,
     phase: phaseFilter || undefined,
     target: targetFilter.trim() || undefined,
+    aiPharmaOnly,
     limit: 60,
   });
 
@@ -56,6 +61,7 @@ export function DrugsPage() {
     modality: modalityFilter || undefined,
     phase: phaseFilter || undefined,
     target: targetFilter.trim() || undefined,
+    ai_pharma_only: aiPharmaOnly ? true : undefined,
   });
 
   return (
@@ -154,6 +160,19 @@ export function DrugsPage() {
           <option value="OTHER">其他 (OTHER)</option>
         </select>
 
+        <button
+          type="button"
+          aria-pressed={aiPharmaOnly}
+          onClick={() => setAiPharmaOnly((prev) => !prev)}
+          className={`px-3 py-1.5 rounded border text-[12px] font-medium transition-colors duration-150 ease-out ${
+            aiPharmaOnly
+              ? 'bg-deep-teal text-on-deep-teal border-deep-teal'
+              : 'bg-lab-canvas text-slate-ink border-hairline-border hover:border-deep-teal'
+          }`}
+        >
+          仅 AI 制药
+        </button>
+
         <span className="text-[12px] text-slate-muted tabular-nums ml-auto">
           显示 {items.length} / {drugsQuery.data?.total ?? 0} 条管线
         </span>
@@ -193,7 +212,10 @@ export function DrugsPage() {
                           }`}
                         >
                           <td className={`px-3 ${rowPad}`}>
-                            <div className="text-[13px] font-medium text-slate-ink whitespace-nowrap">{drug.canonical_name}</div>
+                            <div className="flex items-center gap-1.5 whitespace-nowrap">
+                              <span className="text-[13px] font-medium text-slate-ink">{drug.canonical_name}</span>
+                              {drug.is_ai_pharma ? <StatusBadge label="AI 制药" variant="teal" /> : null}
+                            </div>
                             {drug.inn_name ? (
                               <div className="text-[12px] text-slate-muted whitespace-nowrap">{drug.inn_name}</div>
                             ) : null}
@@ -239,6 +261,7 @@ export function DrugsPage() {
                         label={detailQuery.data.highest_phase ?? '未知阶段'}
                         variant={getPhaseVariant(detailQuery.data.highest_phase)}
                       />
+                      {detailQuery.data.is_ai_pharma ? <StatusBadge label="AI 制药" variant="teal" /> : null}
                       {detailQuery.data.chembl_id ? (
                         <span className="font-mono text-[12px] text-slate-muted">{detailQuery.data.chembl_id}</span>
                       ) : null}

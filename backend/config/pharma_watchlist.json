@@ -469,6 +469,175 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "code": "recursion",
+      "name": "Recursion Pharmaceuticals",
+      "zh_name": "Recursion",
+      "market": "US",
+      "country": "US",
+      "ticker": "RXRX",
+      "priority": "P2",
+      "org_type": "AI_BIOTECH",
+      "tags": ["ai_pharma"],
+      "sec_cik": "0001601830",
+      "aliases": ["Recursion", "Recursion Pharmaceuticals", "Exscientia"],
+      "rss_feeds": [
+        {
+          "name": "Recursion Investor News",
+          "url": "https://ir.recursion.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "relay_therapeutics",
+      "name": "Relay Therapeutics",
+      "zh_name": "Relay Therapeutics",
+      "market": "US",
+      "country": "US",
+      "ticker": "RLAY",
+      "priority": "P2",
+      "org_type": "AI_BIOTECH",
+      "tags": ["ai_pharma"],
+      "sec_cik": "0001812364",
+      "aliases": ["Relay Therapeutics", "RelayTx"],
+      "rss_feeds": [
+        {
+          "name": "Relay Therapeutics Investor News",
+          "url": "https://ir.relaytx.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "schrodinger",
+      "name": "Schrödinger",
+      "zh_name": "薛定谔",
+      "market": "US",
+      "country": "US",
+      "ticker": "SDGR",
+      "priority": "P2",
+      "org_type": "AI_BIOTECH",
+      "tags": ["ai_pharma"],
+      "sec_cik": "0001490978",
+      "aliases": ["Schrödinger", "Schrodinger", "薛定谔"],
+      "rss_feeds": [
+        {
+          "name": "Schrödinger Investor News",
+          "url": "https://ir.schrodinger.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "absci",
+      "name": "Absci Corporation",
+      "zh_name": "Absci",
+      "market": "US",
+      "country": "US",
+      "ticker": "ABSI",
+      "priority": "P2",
+      "org_type": "AI_BIOTECH",
+      "tags": ["ai_pharma"],
+      "sec_cik": "0001672688",
+      "aliases": ["Absci", "Absci Corporation"],
+      "rss_feeds": [
+        {
+          "name": "Absci Investor News",
+          "url": "https://investors.absci.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "abcellera",
+      "name": "AbCellera Biologics",
+      "zh_name": "AbCellera",
+      "market": "US",
+      "country": "CA",
+      "ticker": "ABCL",
+      "priority": "P2",
+      "org_type": "AI_BIOTECH",
+      "tags": ["ai_pharma"],
+      "sec_cik": "0001703057",
+      "aliases": ["AbCellera", "AbCellera Biologics"],
+      "rss_feeds": [
+        {
+          "name": "AbCellera Investor News",
+          "url": "https://investors.abcellera.com/rss/news-releases.xml",
+          "channel": "official_ir",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "insilico_medicine",
+      "name": "Insilico Medicine",
+      "zh_name": "英矽智能",
+      "market": "PRIVATE",
+      "country": "HK",
+      "ticker": null,
+      "priority": "P2",
+      "org_type": "AI_BIOTECH",
+      "tags": ["ai_pharma"],
+      "sec_cik": null,
+      "aliases": ["Insilico Medicine", "Insilico", "英矽智能"],
+      "rss_feeds": [
+        {
+          "name": "Insilico Medicine Newswire",
+          "url": "https://news.google.com/rss/search?q=%22Insilico+Medicine%22+(oncology+OR+cancer+OR+Phase+OR+FDA+OR+collaboration+OR+partnership)&hl=en-US&gl=US&ceid=US:en",
+          "channel": "newswire_rss",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "code": "xtalpi",
+      "name": "XtalPi Holdings",
+      "zh_name": "晶泰科技",
+      "market": "HKEX",
+      "country": "CN",
+      "ticker": "02228.HK",
+      "priority": "P2",
+      "org_type": "AI_BIOTECH",
+      "tags": ["ai_pharma"],
+      "sec_cik": null,
+      "hkex_code": "02228",
+      "aliases": ["XtalPi", "QuantumPharm", "晶泰科技", "晶泰"],
+      "rss_feeds": [
+        {
+          "name": "XtalPi Newswire",
+          "url": "https://news.google.com/rss/search?q=%22XtalPi%22+(oncology+OR+cancer+OR+AI+OR+drug+OR+collaboration+OR+partnership)&hl=en-US&gl=US&ceid=US:en",
+          "channel": "newswire_rss",
+          "tier": "L3",
+          "oncology_only": true,
+          "enabled": true
+        }
+      ],
+      "enabled": true
     }
   ]
 }

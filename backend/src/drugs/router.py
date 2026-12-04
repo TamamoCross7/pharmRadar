@@ -25,6 +25,7 @@ async def list_drugs_endpoint(
     phase: Annotated[str | None, Query(max_length=64)] = None,
     target: Annotated[str | None, Query(max_length=64)] = None,
     review_status: Annotated[ReviewStatus | None, Query()] = None,
+    ai_pharma_only: Annotated[bool, Query()] = False,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> DrugListResponse:
@@ -35,12 +36,18 @@ async def list_drugs_endpoint(
         phase=phase,
         target_symbol=target,
         review_status=review_status.value if review_status else None,
+        ai_pharma_only=ai_pharma_only,
         limit=limit,
         offset=offset,
     )
     items = [
         DrugSummary.model_validate(row["drug"]).model_copy(
-            update={"trial_count": row["trial_count"], "targets": row["targets"]}
+            update={
+                "trial_count": row["trial_count"],
+                "targets": row["targets"],
+                "is_ai_pharma": row["is_ai_pharma"],
+                "ai_tags": row["ai_tags"],
+            }
         )
         for row in rows
     ]

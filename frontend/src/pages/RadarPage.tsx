@@ -21,6 +21,7 @@ export function RadarPage() {
   const [severity, setSeverity] = useState('');
   const [evidenceTier, setEvidenceTier] = useState('');
   const [riskOnly, setRiskOnly] = useState(false);
+  const [aiPharmaOnly, setAiPharmaOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export function RadarPage() {
     severity: severity || undefined,
     evidenceTier: evidenceTier || undefined,
     riskOnly,
+    aiPharmaOnly,
     q: debouncedQ || undefined,
     limit: 50,
   });
@@ -48,6 +50,7 @@ export function RadarPage() {
     severity: severity || undefined,
     evidence_tier: evidenceTier || undefined,
     risk_only: riskOnly ? true : undefined,
+    ai_pharma_only: aiPharmaOnly ? true : undefined,
   });
 
   return (
@@ -156,6 +159,19 @@ export function RadarPage() {
           <option value="L4">L4 会议 / 媒体快讯</option>
         </select>
 
+        <button
+          type="button"
+          aria-pressed={aiPharmaOnly}
+          onClick={() => setAiPharmaOnly((prev) => !prev)}
+          className={`px-3 py-1.5 rounded border text-[12px] font-medium transition-colors duration-150 ease-out ${
+            aiPharmaOnly
+              ? 'bg-deep-teal text-on-deep-teal border-deep-teal'
+              : 'bg-lab-canvas text-slate-ink border-hairline-border hover:border-deep-teal'
+          }`}
+        >
+          AI 制药
+        </button>
+
         <span className="text-[12px] text-slate-muted tabular-nums ml-auto">
           共 {eventsQuery.data?.total ?? 0} 条信号
         </span>
@@ -193,6 +209,8 @@ export function RadarPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge label={`${ev.event_type} · ${ev.severity}`} variant={getSeverityVariant(ev.severity)} />
                       <StatusBadge label={ev.evidence_tier} variant="neutral" />
+                      {ev.is_ai_pharma ? <StatusBadge label="AI 制药" variant="teal" /> : null}
+                      {ev.ai_tags.includes('ai_bd_deal') ? <StatusBadge label="AI BD" variant="info" /> : null}
                     </div>
                     <span className="font-mono text-[12px] text-slate-muted tabular-nums">
                       {ev.event_date ?? ev.updated_at.slice(0, 10)}
@@ -213,11 +231,15 @@ export function RadarPage() {
           {selectedEvent ? (
             <>
               <header className="border-b border-hairline-border pb-4 flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <StatusBadge
-                    label={`${selectedEvent.event_type} · ${selectedEvent.severity}`}
-                    variant={getSeverityVariant(selectedEvent.severity)}
-                  />
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <StatusBadge
+                      label={`${selectedEvent.event_type} · ${selectedEvent.severity}`}
+                      variant={getSeverityVariant(selectedEvent.severity)}
+                    />
+                    {selectedEvent.is_ai_pharma ? <StatusBadge label="AI 制药" variant="teal" /> : null}
+                    {selectedEvent.ai_tags.includes('ai_bd_deal') ? <StatusBadge label="AI BD" variant="info" /> : null}
+                  </div>
                   <span className="font-mono text-[12px] text-slate-muted tabular-nums">
                     {selectedEvent.event_date ?? selectedEvent.updated_at.slice(0, 10)}
                   </span>

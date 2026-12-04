@@ -54,6 +54,21 @@ class Drug(TimestampMixin, Base):
         cascade="all, delete-orphan",
     )
 
+    @property
+    def is_ai_pharma(self) -> bool:
+        """Return whether this drug is tagged as AI Pharma in extra_meta."""
+        meta = self.extra_meta or {}
+        return bool(meta.get("is_ai_pharma"))
+
+    @property
+    def ai_tags(self) -> list[str]:
+        """Return deduplicated AI Pharma tags from extra_meta."""
+        meta = self.extra_meta or {}
+        raw_tags = meta.get("ai_tags")
+        if not isinstance(raw_tags, list):
+            return ["ai_pharma"] if self.is_ai_pharma else []
+        return [str(tag) for tag in raw_tags if tag]
+
 
 class Target(TimestampMixin, Base):
     """Canonical molecular target master record."""

@@ -75,6 +75,8 @@ class DrugSummary(CustomModel):
     fda_unii: str | None = None
     pubchem_cid: str | None = None
     review_status: str
+    is_ai_pharma: bool = False
+    ai_tags: list[str] = Field(default_factory=list)
     updated_at: datetime
     trial_count: int = 0
     targets: list[str] = Field(default_factory=list)

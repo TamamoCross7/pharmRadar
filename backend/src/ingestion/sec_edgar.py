@@ -25,6 +25,7 @@ from src.ingestion.pharma_watchlist import (
     load_pharma_watchlist,
     upsert_watchlist_organizations,
 )
+from src.intelligence.ai_pharma import classify_ai_pharma_signal
 from src.intelligence.constants import DocType, EventSeverity, EventType, EvidenceTier
 from src.intelligence.models import DocEntityLink, EvidenceDoc, RdEvent
 from src.models import utc_now
@@ -241,10 +242,13 @@ async def run_sec_edgar_sync(
 
         org_by_cik: dict[str, int] = {}
         org_by_norm: dict[str, int] = {}
+        ai_org_ids: set[int] = set()
         for org in (await session.execute(select(Organization))).scalars():
             if org.sec_cik:
                 org_by_cik[org.sec_cik.strip().zfill(10)] = org.id
             org_by_norm[drug_service.normalize_alias_key(org.name)] = org.id
+            if org.org_type == "AI_BIOTECH":
+                ai_org_ids.add(org.id)
 
         # Load drug aliases for quick mention scanning in filing descriptions
         alias_rows = (
@@ -267,6 +271,19 @@ async def run_sec_edgar_sync(
                 item["filing_date"].day,
                 tzinfo=UTC,
             )
+            org_id = org_by_cik.get(item["cik"]) or org_by_norm.get(
+                drug_service.normalize_alias_key(item["company_name"])
+            )
+            is_ai_pharma, ai_tags, suggested_event_type = classify_ai_pharma_signal(
+                title,
+                item["description"],
+                is_ai_org=(org_id in ai_org_ids if org_id is not None else False),
+            )
+            doc_meta: dict[str, Any] = {"cik": item["cik"], "form": item["form"]}
+            if is_ai_pharma:
+                doc_meta["is_ai_pharma"] = True
+                doc_meta["ai_tags"] = ai_tags
+
             doc = EvidenceDoc(
                 doc_type=DocType.SEC_FILING,
                 source_name=f"SEC EDGAR ({item['form']})",
@@ -276,16 +293,13 @@ async def run_sec_edgar_sync(
                 url=item["url"][:512],
                 evidence_tier=EvidenceTier.L3,
                 is_preprint=False,
-                extra_meta={"cik": item["cik"], "form": item["form"]},
+                extra_meta=doc_meta,
             )
             session.add(doc)
             await session.flush()
             existing_docs.add(acc)
             inserted += 1
 
-            org_id = org_by_cik.get(item["cik"]) or org_by_norm.get(
-                drug_service.normalize_alias_key(item["company_name"])
-            )
             if org_id is not None:
                 session.add(
                     DocEntityLink(
@@ -319,9 +333,12 @@ async def run_sec_edgar_sync(
             if item["form"] in EVENT_FORMS:
                 fp = _sec_fingerprint(acc)
                 if fp not in known_fps:
+                    event_meta = (
+                        {"is_ai_pharma": True, "ai_tags": ai_tags} if is_ai_pharma else None
+                    )
                     session.add(
                         RdEvent(
-                            event_type=EventType.DISCOVERY,
+                            event_type=suggested_event_type or EventType.DISCOVERY,
                             severity=EventSeverity.P2,
                             title=title,
                             zh_title=f"企业披露：{item['company_name']} 提交 {item['form']}",
@@ -336,6 +353,7 @@ async def run_sec_edgar_sync(
                             source_url=item["url"][:512],
                             fingerprint=fp,
                             review_status=ReviewStatus.AUTO,
+                            extra_meta=event_meta,
                         )
                     )
                     known_fps.add(fp)

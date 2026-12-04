@@ -37,6 +37,8 @@ class PharmaWatchlistEntry(BaseModel):
     country: str
     ticker: str | None = None
     priority: str = "P0"
+    org_type: str = "PHARMA"
+    tags: list[str] = Field(default_factory=list)
     sec_cik: str | None = None
     hkex_code: str | None = None
     cn_stock_code: str | None = None
@@ -77,6 +79,7 @@ def _matches_filters(
     codes: list[str] | None = None,
     markets: list[str] | None = None,
     priorities: list[str] | None = None,
+    tags: list[str] | None = None,
 ) -> bool:
     if codes:
         code_set = {c.strip().lower() for c in codes if c.strip()}
@@ -86,6 +89,12 @@ def _matches_filters(
     if priorities:
         prio_set = {p.strip().upper() for p in priorities if p.strip()}
         if entry.priority.upper() not in prio_set:
+            return False
+
+    if tags:
+        tag_set = {t.strip().lower() for t in tags if t.strip()}
+        entry_tags = {t.strip().lower() for t in entry.tags if t.strip()}
+        if not (entry_tags & tag_set):
             return False
 
     if markets:
@@ -106,6 +115,7 @@ def get_sec_targets(
     *,
     codes: list[str] | None = None,
     priorities: list[str] | None = None,
+    tags: list[str] | None = None,
 ) -> list[tuple[str, str]]:
     """Return deduplicated (padded_cik, company_name) pairs for SEC EDGAR tracking."""
     targets: list[tuple[str, str]] = []
@@ -113,7 +123,7 @@ def get_sec_targets(
     for entry in entries:
         if not entry.sec_cik:
             continue
-        if not _matches_filters(entry, codes=codes, priorities=priorities):
+        if not _matches_filters(entry, codes=codes, priorities=priorities, tags=tags):
             continue
         cik_padded = entry.sec_cik.strip().zfill(10)
         if cik_padded in seen_ciks:
@@ -129,11 +139,14 @@ def get_rss_targets(
     codes: list[str] | None = None,
     markets: list[str] | None = None,
     priorities: list[str] | None = None,
+    tags: list[str] | None = None,
 ) -> list[tuple[PharmaWatchlistEntry, PharmaRssFeed]]:
     """Return (company, feed) tuples matching filters with enabled RSS feeds."""
     targets: list[tuple[PharmaWatchlistEntry, PharmaRssFeed]] = []
     for entry in entries:
-        if not _matches_filters(entry, codes=codes, markets=markets, priorities=priorities):
+        if not _matches_filters(
+            entry, codes=codes, markets=markets, priorities=priorities, tags=tags
+        ):
             continue
         for feed in entry.rss_feeds:
             if feed.enabled and feed.url.strip():
@@ -146,6 +159,7 @@ def get_hkex_targets(
     *,
     codes: list[str] | None = None,
     priorities: list[str] | None = None,
+    tags: list[str] | None = None,
 ) -> list[PharmaWatchlistEntry]:
     """Return deduplicated watchlist entries carrying a valid 5-digit HKEX stock code."""
     targets: list[PharmaWatchlistEntry] = []
@@ -153,7 +167,7 @@ def get_hkex_targets(
     for entry in entries:
         if not entry.hkex_code or not entry.hkex_code.strip():
             continue
-        if not _matches_filters(entry, codes=codes, priorities=priorities):
+        if not _matches_filters(entry, codes=codes, priorities=priorities, tags=tags):
             continue
         stock_code = entry.hkex_code.strip().zfill(5)
         if stock_code in seen_codes:
@@ -200,7 +214,7 @@ async def upsert_watchlist_organizations(
             org = Organization(
                 name=entry.name,
                 zh_name=entry.zh_name,
-                org_type="PHARMA",
+                org_type=entry.org_type,
                 country=entry.country,
                 sec_cik=cik_padded,
                 hkex_code=entry.hkex_code,
@@ -212,8 +226,8 @@ async def upsert_watchlist_organizations(
                 org.zh_name = entry.zh_name
             if not org.country and entry.country:
                 org.country = entry.country
-            if not org.org_type:
-                org.org_type = "PHARMA"
+            if not org.org_type or entry.org_type == "AI_BIOTECH":
+                org.org_type = entry.org_type
             if not org.sec_cik and cik_padded:
                 org.sec_cik = cik_padded
             if not org.hkex_code and entry.hkex_code:

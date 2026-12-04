@@ -228,6 +228,7 @@ async def export_drugs_api(
     modality: Annotated[str | None, Query(max_length=64)] = None,
     phase: Annotated[str | None, Query(max_length=64)] = None,
     target: Annotated[str | None, Query(max_length=64)] = None,
+    ai_pharma_only: Annotated[bool, Query()] = False,
 ) -> Response:
     return await portal_router.export_drugs(
         db=db,
@@ -236,6 +237,7 @@ async def export_drugs_api(
         modality=modality,
         phase=phase,
         target=target,
+        ai_pharma_only="true" if ai_pharma_only else None,
     )
 
 
@@ -275,6 +277,7 @@ async def export_events_api(
     severity: Annotated[str | None, Query(max_length=16)] = None,
     evidence_tier: Annotated[str | None, Query(max_length=16)] = None,
     risk_only: Annotated[bool, Query()] = False,
+    ai_pharma_only: Annotated[bool, Query()] = False,
 ) -> Response:
     return await portal_router.export_events(
         db=db,
@@ -283,6 +286,7 @@ async def export_events_api(
         severity=severity,
         evidence_tier=evidence_tier,
         risk_only="true" if risk_only else None,
+        ai_pharma_only="true" if ai_pharma_only else None,
     )
 
 

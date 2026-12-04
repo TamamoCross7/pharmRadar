@@ -42,6 +42,7 @@ export interface DrugListParams {
   phase?: string;
   target?: string;
   reviewStatus?: string;
+  aiPharmaOnly?: boolean;
   limit?: number;
   offset?: number;
 }
@@ -56,6 +57,7 @@ export function useDrugs(params: DrugListParams = {}) {
         phase: params.phase,
         target: params.target,
         review_status: params.reviewStatus,
+        ai_pharma_only: params.aiPharmaOnly ? true : undefined,
         limit: params.limit ?? 50,
         offset: params.offset ?? 0,
       }),
@@ -127,6 +129,7 @@ export interface RadarEventsParams {
   severity?: string;
   evidenceTier?: string;
   riskOnly?: boolean;
+  aiPharmaOnly?: boolean;
   q?: string;
   dateFrom?: string;
   dateTo?: string;
@@ -143,6 +146,7 @@ export function useRadarEvents(params: RadarEventsParams = {}) {
         severity: params.severity,
         evidence_tier: params.evidenceTier,
         risk_only: params.riskOnly ? true : undefined,
+        ai_pharma_only: params.aiPharmaOnly ? true : undefined,
         q: params.q,
         date_from: params.dateFrom,
         date_to: params.dateTo,

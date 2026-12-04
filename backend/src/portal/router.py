@@ -406,6 +406,7 @@ async def export_drugs(
     modality: Annotated[str | None, Query(max_length=64)] = None,
     phase: Annotated[str | None, Query(max_length=64)] = None,
     target: Annotated[str | None, Query(max_length=64)] = None,
+    ai_pharma_only: Annotated[str | None, Query()] = None,
 ) -> Response:
     """Export filtered drugs list as CSV or Excel (.xlsx)."""
     _total, items = await portal_service.search_drugs_portal(
@@ -414,6 +415,7 @@ async def export_drugs(
         modality=modality or None,
         phase=phase or None,
         target_symbol=target or None,
+        ai_pharma_only=bool(_parse_optional_bool(ai_pharma_only)),
         limit=EXPORT_ROW_LIMIT,
         offset=0,
     )
@@ -520,6 +522,7 @@ async def export_events(
     severity: Annotated[str | None, Query(max_length=16)] = None,
     evidence_tier: Annotated[str | None, Query(max_length=16)] = None,
     risk_only: Annotated[str | None, Query()] = None,
+    ai_pharma_only: Annotated[str | None, Query()] = None,
 ) -> Response:
     """Export filtered R&D radar events as CSV or Excel (.xlsx)."""
     _total, items = await portal_service.list_radar_events_portal(
@@ -528,6 +531,7 @@ async def export_events(
         severity=severity or None,
         evidence_tier=evidence_tier or None,
         risk_only=bool(_parse_optional_bool(risk_only)),
+        ai_pharma_only=bool(_parse_optional_bool(ai_pharma_only)),
         limit=EXPORT_ROW_LIMIT,
         offset=0,
     )
